@@ -443,6 +443,8 @@
           </button>
         </div>
       </div>
+    </header>
+
     <!-- LIVE BUZZ-IN BANNER ON TV BOARD -->
     <div id="tv-buzz-banner" class="hidden bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 rounded-2xl px-5 py-3 shadow-2xl flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
@@ -603,6 +605,99 @@
           <button onclick="clearFastMoneyBoard()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-semibold transition">
             Clear Answers
           </button>
+        </div>
+
+        <!-- 2-Column Player 1 & Player 2 Fast Money Boards -->
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
+          <!-- Player 1 Column -->
+          <div class="bg-slate-950/75 border border-blue-400/40 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                <span class="font-display text-xl uppercase tracking-wider text-blue-300">Player 1</span>
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">20 Seconds</span>
+              </div>
+              <div id="fm-p1-rows" class="flex flex-col gap-2.5"></div>
+            </div>
+            <div class="flex items-center justify-between bg-slate-900/90 border border-blue-500/40 rounded-xl px-4 py-2.5 mt-2">
+              <span class="text-xs uppercase tracking-wider text-blue-200 font-bold">Player 1 Subtotal</span>
+              <span id="fm-p1-subtotal" class="font-display text-2xl text-yellow-300">0</span>
+            </div>
+          </div>
+
+          <!-- Player 2 Column -->
+          <div class="bg-slate-950/75 border border-emerald-400/40 rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
+                <span class="font-display text-xl uppercase tracking-wider text-emerald-300">Player 2</span>
+                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">25 Seconds</span>
+              </div>
+              <div id="fm-p2-rows" class="flex flex-col gap-2.5"></div>
+            </div>
+            <div class="flex items-center justify-between bg-slate-900/90 border border-emerald-500/40 rounded-xl px-4 py-2.5 mt-2">
+              <span class="text-xs uppercase tracking-wider text-emerald-200 font-bold">Player 2 Subtotal</span>
+              <span id="fm-p2-subtotal" class="font-display text-2xl text-yellow-300">0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FAST MONEY FOOTER CONTROL BAR -->
+      <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="awardFastMoneyBonus(1)" class="btn-crimson px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-95 transition">
+            <span>🏆 Award Fast Money Total to</span> <span id="fm-award-t1">Team Santa</span>
+          </button>
+          <button onclick="awardFastMoneyBonus(2)" class="btn-emerald px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-95 transition">
+            <span>🏆 Award Fast Money Total to</span> <span id="fm-award-t2">Team Elves</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="navigateStage(-1)" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs sm:text-sm font-semibold transition">
+            ← Prev Stage
+          </button>
+          <button onclick="navigateStage(1)" class="btn-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition active:scale-95">
+            Next Stage →
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: HOST REMOTE (MOBILE PHONE CONTROLLER)             -->
+  <!-- ========================================================= -->
+  <div id="host-remote-view" class="hidden relative z-10 flex flex-col flex-1 w-full max-w-md mx-auto p-3.5 gap-3 pb-8">
+    <!-- Top Connection Status Bar -->
+    <div class="bg-slate-950/90 border border-blue-400/60 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+      <div class="flex items-center gap-2 min-w-0">
+        <span id="host-conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <span id="host-conn-status" class="text-[11px] uppercase tracking-wider text-slate-300 font-bold truncate">Connecting...</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="hr-room-badge" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-400/50 font-display text-sm tracking-widest text-amber-300">----</span>
+        <button onclick="reconnectClient()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200">
+          ↻ Sync
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Score Strip -->
+    <div class="grid grid-cols-3 gap-2 text-center">
+      <div class="bg-red-950/80 border border-red-500/50 rounded-xl p-2">
+        <div id="hr-t1-name" class="text-[11px] font-bold text-red-200 truncate">Team 1</div>
+        <div id="hr-t1-score" class="font-display text-2xl text-yellow-300">0</div>
+      </div>
+      <div class="bg-slate-900/90 border border-amber-400/50 rounded-xl p-2">
+        <div class="text-[11px] font-bold text-amber-200 uppercase">Bank</div>
+        <div id="hr-bank" class="font-display text-2xl text-yellow-300">0</div>
+      </div>
+      <div class="bg-emerald-950/80 border border-emerald-500/50 rounded-xl p-2">
+        <div id="hr-t2-name" class="text-[11px] font-bold text-emerald-200 truncate">Team 2</div>
+        <div id="hr-t2-score" class="font-display text-2xl text-yellow-300">0</div>
+      </div>
+    </div>
+
     <!-- LIVE TEAM BUZZ-IN CARD & QUESTION GATE -->
     <div id="hr-live-card" class="bg-slate-950/95 border-2 border-amber-400/70 rounded-2xl p-3.5 shadow-xl flex flex-col gap-2.5">
       <div id="hr-gate-action-wrap"></div>
@@ -653,73 +748,6 @@
         </button>
         <button onclick="sendHostCmd('NAV_STAGE', { delta: 1 })" class="col-span-2 btn-gold py-3.5 rounded-xl font-display text-lg uppercase tracking-wider active:scale-95 transition">
           ➡️ Next Question (Auto-Clears Strikes)
-        </button>
-      </div>
-    </div>
-
-    <!-- Live Score Strip -->
-    <div class="grid grid-cols-3 gap-2 text-center">
-      <div class="bg-red-950/80 border border-red-500/50 rounded-xl p-2">
-        <div id="hr-t1-name" class="text-[11px] font-bold text-red-200 truncate">Team 1</div>
-        <div id="hr-t1-score" class="font-display text-2xl text-yellow-300">0</div>
-      </div>
-      <div class="bg-slate-900/90 border border-amber-400/50 rounded-xl p-2">
-        <div class="text-[11px] font-bold text-amber-200 uppercase">Bank</div>
-        <div id="hr-bank" class="font-display text-2xl text-yellow-300">0</div>
-      </div>
-      <div class="bg-emerald-950/80 border border-emerald-500/50 rounded-xl p-2">
-        <div id="hr-t2-name" class="text-[11px] font-bold text-emerald-200 truncate">Team 2</div>
-        <div id="hr-t2-score" class="font-display text-2xl text-yellow-300">0</div>
-      </div>
-    </div>
-
-    <!-- LIVE TEAM BUZZ / SUBMITTED ANSWER CARD -->
-    <div id="hr-live-card" class="bg-slate-950/95 border-2 border-amber-400/70 rounded-2xl p-3.5 shadow-xl">
-      <div class="flex items-center justify-between mb-2">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🚨 Live Team Buzz &amp; Answer</span>
-        <button onclick="sendHostCmd('CLEAR_BUZZ_AND_SUBMISSION')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-600">
-          Clear Buzz
-        </button>
-      </div>
-      <div id="hr-buzz-display" class="text-sm text-slate-400 italic">Waiting for a team to buzz in or submit an answer...</div>
-      <div id="hr-submission-display" class="hidden mt-2 bg-slate-900 border-2 border-amber-400/70 rounded-xl p-3">
-        <div id="hr-sub-team" class="text-xs font-bold uppercase text-amber-300"></div>
-        <div id="hr-sub-text" class="text-xl font-extrabold text-white mt-0.5"></div>
-      </div>
-    </div>
-
-    <!-- Stage Switcher -->
-    <div class="flex items-center gap-2">
-      <button onclick="sendHostCmd('NAV_STAGE', { delta: -1 })" class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-sm">←</button>
-      <select id="hr-stage-selector" onchange="sendHostCmd('SET_STAGE', { index: parseInt(this.value, 10) })" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white"></select>
-      <button onclick="sendHostCmd('NAV_STAGE', { delta: 1 })" class="btn-gold px-3 py-2.5 rounded-xl font-bold text-sm">→</button>
-    </div>
-
-    <!-- MAIN QUESTION HOST CONTROLS -->
-    <div id="hr-main-panel" class="flex flex-col gap-3">
-      <div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3.5">
-        <div class="text-xs font-bold uppercase text-blue-300 mb-1">Current Question</div>
-        <div id="hr-question-text" class="text-base font-extrabold text-white mb-3"></div>
-        <div class="text-xs font-bold uppercase text-amber-300 mb-2">Tap Answer to Reveal on TV:</div>
-        <div id="hr-answer-buttons" class="flex flex-col gap-2"></div>
-      </div>
-
-      <!-- Giant Strike & Award Controls -->
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="sendHostCmd('STRIKE')" class="col-span-2 btn-crimson py-4 rounded-2xl font-display text-2xl uppercase tracking-wider active:scale-95 transition">
-          ❌ Give Strike (X)
-        </button>
-        <button onclick="sendHostCmd('CLEAR_STRIKES')" class="py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">
-          Clear Strikes
-        </button>
-        <button onclick="sendHostCmd('REVEAL_ALL')" class="py-2.5 rounded-xl bg-blue-900/90 border border-blue-500/60 text-blue-100 text-xs font-bold">
-          Reveal Remaining
-        </button>
-        <button onclick="sendHostCmd('AWARD_BANK', { team: 1 })" class="btn-crimson py-3 rounded-xl text-xs font-bold">
-          🏆 Award Points to <span id="hr-award-t1">Team 1</span>
-        </button>
-        <button onclick="sendHostCmd('AWARD_BANK', { team: 2 })" class="btn-emerald py-3 rounded-xl text-xs font-bold">
-          🏆 Award Points to <span id="hr-award-t2">Team 2</span>
         </button>
       </div>
     </div>
@@ -2026,6 +2054,8 @@
        7. HOST REMOTE UI RENDERING
        ========================================================================= */
     function renderHostRemoteUI() {
+      const roomBadge = document.getElementById('hr-room-badge');
+      if (roomBadge) roomBadge.textContent = roomCode || '----';
       document.getElementById('hr-t1-name').textContent = state.team1Name;
       document.getElementById('hr-t2-name').textContent = state.team2Name;
       document.getElementById('hr-t1-score').textContent = state.team1Score;
@@ -2755,6 +2785,24 @@
     }
 
     function toggleMute() {
+      isMuted = !isMuted;
+      const icon = document.getElementById('mute-icon');
+      const label = document.getElementById('mute-label');
+      if (icon) icon.textContent = isMuted ? '🔇' : '🔊';
+      if (label) label.textContent = isMuted ? 'Muted' : 'Sound On';
+      showToast(isMuted ? 'Sound Muted' : 'Sound Enabled');
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      } catch (e) {}
+    }
+
     function renderQrCode() {
       document.getElementById('tv-room-pill').textContent = roomCode;
       document.getElementById('qr-room-code-text').textContent = roomCode;
