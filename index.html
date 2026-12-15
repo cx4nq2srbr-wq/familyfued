@@ -221,6 +221,124 @@
   <canvas id="snow-canvas"></canvas>
 
   <!-- ========================================================= -->
+  <!-- VIEW 0: ROLE SELECTOR LANDING SCREEN                      -->
+  <!-- ========================================================= -->
+  <div id="role-selector-view" class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="max-w-4xl w-full flex flex-col items-center gap-5">
+      <div class="text-center">
+        <div class="text-4xl sm:text-5xl mb-2">🎄✨🎅</div>
+        <h1 class="font-display text-4xl sm:text-6xl uppercase tracking-wider bg-gradient-to-b from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent drop-shadow-lg">
+          Christmas Family Feud 2026
+        </h1>
+        <p class="text-emerald-100/85 mt-2 text-sm sm:text-base max-w-xl mx-auto">
+          Works across cellular data (5G/LTE) &amp; any Wi-Fi! Launch the TV Board on your laptop, then scan the QR code with your phones.
+        </p>
+      </div>
+
+      <!-- Pre-filled Room Code Banner if ?room=XXXX is in URL -->
+      <div id="prefilled-room-banner" class="hidden w-full max-w-lg bg-emerald-950/90 border-2 border-emerald-400 rounded-2xl px-4 py-3 text-center shadow-lg">
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <span class="text-emerald-200 text-sm font-semibold">Room Code ready:</span>
+          <span id="prefilled-room-code" class="font-display text-2xl text-yellow-300 tracking-widest">XXXX</span>
+          <span id="prefilled-sync-mode" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-100">Cloud Sync</span>
+        </div>
+      </div>
+
+      <!-- 3 Role Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 w-full">
+        <!-- Card 1: TV Board -->
+        <div id="role-card-tv" class="bg-slate-950/85 backdrop-blur-md border-2 border-amber-400/70 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xl hover:border-amber-300 transition">
+          <div>
+            <div class="text-4xl mb-3">📺</div>
+            <h2 class="font-display text-2xl uppercase text-amber-300">TV Board (Laptop)</h2>
+            <p class="text-slate-300 text-sm mt-1">
+              Hosts the clean TV broadcast board, sound effects, and QR code. Never exposes unrevealed answers on screen.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button onclick="startAsTVBoard()" class="btn-gold w-full py-3 rounded-xl font-display uppercase tracking-wider text-lg active:scale-95 transition">
+              Launch TV Board
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: Host Remote -->
+        <div class="bg-slate-950/85 backdrop-blur-md border-2 border-blue-400/70 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xl hover:border-blue-300 transition">
+          <div>
+            <div class="text-4xl mb-3">📱🔑</div>
+            <h2 class="font-display text-2xl uppercase text-blue-300">Host Remote (Phone)</h2>
+            <p class="text-slate-300 text-sm mt-1">
+              Display questions, see who buzzed in first, tap answers to reveal on TV, run Fast Money, and give strikes.
+            </p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <input
+              id="host-room-input"
+              type="text"
+              maxlength="4"
+              placeholder="4-Letter Room Code"
+              class="w-full bg-slate-900 border border-slate-600 focus:border-blue-400 rounded-xl px-3 py-2.5 text-center font-display text-xl uppercase tracking-widest text-white focus:outline-none"
+            />
+            <button onclick="startAsHostRemote()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-display uppercase tracking-wider text-lg active:scale-95 transition shadow-lg">
+              Connect as Host
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 3: Team Controller -->
+        <div class="bg-slate-950/85 backdrop-blur-md border-2 border-emerald-400/70 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xl hover:border-emerald-300 transition">
+          <div>
+            <div class="text-4xl mb-3">🚨🎮</div>
+            <h2 class="font-display text-2xl uppercase text-emerald-300">Team Buzzer (Phone)</h2>
+            <p class="text-slate-300 text-sm mt-1">
+              Pick Team 1 or Team 2, customize your team name, and hit the giant buzzer as soon as the question appears!
+            </p>
+          </div>
+          <div class="flex flex-col gap-2">
+            <input
+              id="team-room-input"
+              type="text"
+              maxlength="4"
+              placeholder="4-Letter Room Code"
+              class="w-full bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-center font-display text-xl uppercase tracking-widest text-white focus:outline-none"
+            />
+            <input
+              id="team-custom-name-input"
+              type="text"
+              maxlength="22"
+              placeholder="Optional Team Name (e.g. The Griswolds)"
+              class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-center text-xs text-white focus:outline-none"
+            />
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="startAsTeamController(1)" class="btn-crimson py-2.5 rounded-xl font-display uppercase tracking-wider text-base active:scale-95 transition">
+                Join Team 1
+              </button>
+              <button onclick="startAsTeamController(2)" class="btn-emerald py-2.5 rounded-xl font-display uppercase tracking-wider text-base active:scale-95 transition">
+                Join Team 2
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Advanced Phone DB Input if not scanned via QR -->
+      <details class="w-full max-w-lg bg-slate-950/75 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-slate-300">
+        <summary class="cursor-pointer font-semibold text-emerald-300">✅ Built-in Cloud Sync Ready (Cellular &amp; Wi-Fi)</summary>
+        <div class="mt-2 flex flex-col gap-1.5">
+          <input
+            id="manual-db-input"
+            type="url"
+            value="https://familyfued-ba8db-default-rtdb.firebaseio.com"
+            placeholder="https://familyfued-ba8db-default-rtdb.firebaseio.com"
+            class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
+          />
+          <p class="text-[11px] text-slate-400">Your Firebase database URL is built in permanently—phones connect automatically over 5G/LTE or any Wi-Fi.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- VIEW 1: TV BOARD (CLEAN TELEVISION BROADCAST DISPLAY)     -->
   <!-- ========================================================= -->
   <div id="tv-board-wrapper" class="hidden relative z-10 flex flex-col flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 gap-4">
@@ -614,461 +732,6 @@
         </div>
       </div>
     </details>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- VIEW 1: TV BOARD (LAPTOP)                                 -->
-  <!-- ========================================================= -->
-  <div id="tv-board-wrapper" class="hidden relative z-10 flex flex-col flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 gap-4">
-
-    <!-- TOP HEADER -->
-    <header class="bg-slate-950/85 backdrop-blur-md border border-amber-500/50 rounded-2xl p-3 sm:p-4 shadow-2xl">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
-        <!-- Team 1 -->
-        <div class="lg:col-span-4 flex items-center justify-between bg-gradient-to-r from-red-950/90 to-red-900/60 border border-red-500/50 rounded-xl px-3 py-2 gap-2">
-          <div class="flex flex-col min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[10px] uppercase tracking-widest text-red-300 font-bold">Team 1</span>
-              <span id="tv-badge-t1" class="w-2 h-2 rounded-full bg-slate-600" title="Team 1 Phone Status"></span>
-            </div>
-            <input
-              id="team1-name"
-              type="text"
-              value="Team Santa"
-              aria-label="Team 1 Name"
-              class="bg-transparent text-white font-display text-xl sm:text-2xl uppercase tracking-wide focus:outline-none focus:bg-red-950/80 rounded px-1 -ml-1 truncate"
-            />
-          </div>
-          <div id="team1-score" class="led-display font-display text-3xl sm:text-4xl text-amber-300 px-3 py-1 rounded-lg min-w-[76px] text-center">0</div>
-        </div>
-
-        <!-- Center: Title & Round Bank -->
-        <div class="lg:col-span-4 flex flex-col items-center justify-center text-center">
-          <div class="flex items-center gap-2 mb-1">
-            <span class="text-lg">🎄</span>
-            <h1 class="font-display text-xl sm:text-2xl uppercase tracking-wider bg-gradient-to-b from-amber-200 via-yellow-400 to-amber-500 bg-clip-text text-transparent">
-              Christmas Family Feud 2026
-            </h1>
-            <span class="text-lg">🎄</span>
-          </div>
-          <div class="flex items-center gap-2 bg-slate-900/90 border border-amber-400/50 rounded-xl px-3 py-1">
-            <span class="text-xs uppercase tracking-wider text-amber-200 font-semibold">Round Bank</span>
-            <span id="round-bank" class="font-display text-2xl sm:text-3xl text-yellow-300 min-w-[48px] text-center">0</span>
-          </div>
-        </div>
-
-        <!-- Team 2 -->
-        <div class="lg:col-span-4 flex items-center justify-between bg-gradient-to-l from-emerald-950/90 to-emerald-900/60 border border-emerald-500/50 rounded-xl px-3 py-2 gap-2">
-          <div id="team2-score" class="led-display font-display text-3xl sm:text-4xl text-amber-300 px-3 py-1 rounded-lg min-w-[76px] text-center">0</div>
-          <div class="flex flex-col min-w-0 flex-1 text-right">
-            <div class="flex items-center justify-end gap-1.5">
-              <span id="tv-badge-t2" class="w-2 h-2 rounded-full bg-slate-600" title="Team 2 Phone Status"></span>
-              <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-bold">Team 2</span>
-            </div>
-            <input
-              id="team2-name"
-              type="text"
-              value="Team Elves"
-              aria-label="Team 2 Name"
-              class="bg-transparent text-white font-display text-xl sm:text-2xl uppercase tracking-wide text-right focus:outline-none focus:bg-emerald-950/80 rounded px-1 -mr-1 truncate"
-            />
-          </div>
-        </div>
-      </div>
-
-      <!-- Secondary Navigation & Connect Phones Bar -->
-      <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-          <select
-            id="stage-selector"
-            class="flex-1 sm:max-w-sm bg-slate-900 border border-slate-700 hover:border-amber-400 text-slate-100 text-sm font-medium rounded-xl px-3 py-2 focus:outline-none cursor-pointer"
-          ></select>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Connect Phones / QR Modal Button -->
-          <button
-            onclick="openQrModal()"
-            class="px-3.5 py-2 rounded-xl bg-emerald-900/90 hover:bg-emerald-800 border border-amber-400/70 text-amber-100 text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow"
-          >
-            <span>📱 Connect Phones</span>
-            <span id="tv-room-pill" class="px-2 py-0.5 rounded bg-slate-950 text-amber-300 font-display tracking-widest">----</span>
-            <span id="tv-sync-pill" class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">5G/Cloud ✓</span>
-            <span id="tv-badge-host" class="w-2.5 h-2.5 rounded-full bg-slate-500" title="Host Phone Status"></span>
-          </button>
-
-          <button
-            id="btn-mute"
-            onclick="toggleMute()"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition"
-          >
-            <span id="mute-icon">🔊</span> <span id="mute-label" class="hidden sm:inline">Sound On</span>
-          </button>
-
-          <button
-            onclick="toggleFullscreen()"
-            title="Toggle Fullscreen"
-            class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs sm:text-sm font-semibold transition"
-          >
-            ⛶
-          </button>
-
-          <button
-            onclick="openResetModal()"
-            class="px-3 py-2 rounded-xl bg-slate-800/80 hover:bg-red-900/80 border border-slate-700 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition"
-          >
-            Reset
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <!-- LIVE BUZZ-IN BANNER ON TV BOARD -->
-    <div id="tv-buzz-banner" class="hidden bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 rounded-2xl px-5 py-3 shadow-2xl flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl animate-bounce">🚨</span>
-        <div>
-          <div id="tv-buzz-text" class="font-display text-2xl sm:text-3xl uppercase tracking-wider leading-none">TEAM 1 BUZZED IN!</div>
-          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mt-0.5">Give your answer out loud!</div>
-        </div>
-      </div>
-      <button onclick="resetBuzzersOnly()" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-900 text-amber-300 text-xs font-extrabold uppercase tracking-wider shadow">
-        🔄 Reset / Re-Open Buzzers
-      </button>
-    </div>
-
-    <!-- MAIN GAME BOARD VIEW -->
-    <main id="main-board-view" class="flex-1 flex flex-col gap-4">
-      <div class="feud-board-frame p-4 sm:p-6 md:p-8 flex-1 flex flex-col justify-between">
-        <div class="marquee-dots"></div>
-
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div class="flex items-center gap-2">
-            <span id="round-badge" class="px-3 py-1 rounded-full bg-red-700/90 border border-amber-400/60 text-amber-100 font-display uppercase tracking-wider text-sm sm:text-base">
-              Round 1 • Question 1
-            </span>
-            <div class="flex items-center bg-slate-900/90 border border-slate-700 rounded-xl p-0.5 text-xs font-bold">
-              <button onclick="setMultiplier(1)" id="mult-1" class="px-2.5 py-1 rounded-lg transition">1x</button>
-              <button onclick="setMultiplier(2)" id="mult-2" class="px-2.5 py-1 rounded-lg transition">2x</button>
-              <button onclick="setMultiplier(3)" id="mult-3" class="px-2.5 py-1 rounded-lg transition">3x</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="text-xs uppercase tracking-wider text-slate-300 font-semibold mr-1">Strikes:</span>
-            <div id="strike-dot-1" class="w-8 h-8 rounded-lg border-2 border-red-500/40 bg-slate-900/80 flex items-center justify-center font-display text-xl text-red-500/20 transition">X</div>
-            <div id="strike-dot-2" class="w-8 h-8 rounded-lg border-2 border-red-500/40 bg-slate-900/80 flex items-center justify-center font-display text-xl text-red-500/20 transition">X</div>
-            <div id="strike-dot-3" class="w-8 h-8 rounded-lg border-2 border-red-500/40 bg-slate-900/80 flex items-center justify-center font-display text-xl text-red-500/20 transition">X</div>
-          </div>
-        </div>
-
-        <div class="relative z-10 bg-slate-950/75 border-2 border-blue-400/40 rounded-2xl px-4 py-4 sm:py-5 mb-5 text-center shadow-inner">
-          <div id="tv-question-standby" class="flex flex-col items-center justify-center gap-3 py-1">
-            <div class="text-xs sm:text-sm uppercase tracking-widest text-amber-300 font-bold">
-              🎄 Get Ready! Team Buzzers Unlock When Question Appears 🎄
-            </div>
-            <button
-              onclick="displayQuestionAndOpenBuzzers()"
-              class="btn-gold px-6 py-3 rounded-2xl font-display text-xl sm:text-2xl uppercase tracking-wider active:scale-95 transition shadow-xl flex items-center gap-2"
-            >
-              <span>📺</span> <span>Display Question &amp; Open Buzzers</span>
-            </button>
-          </div>
-          <h2 id="question-text" class="hidden text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-snug tracking-tight">
-            Loading question...
-          </h2>
-        </div>
-
-        <div id="answers-grid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 my-auto"></div>
-
-        <div class="relative z-10 mt-5 text-center text-xs text-slate-400 hidden md:block">
-          Laptop Shortcuts: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">Space</kbd> Show Question •
-          <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">1</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">6</kbd> Flip •
-          <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-red-300">X</kbd> Strike •
-          <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">H</kbd> Local Host Key
-        </div>
-      </div>
-
-      <!-- LOCAL LAPTOP CONTROL BAR -->
-      <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="triggerStrike()" class="btn-crimson px-4 py-2.5 rounded-xl font-display uppercase tracking-wider text-base flex items-center gap-1.5 active:scale-95 transition">
-            <span>❌</span> <span>STRIKE! (X)</span>
-          </button>
-          <button onclick="resetBuzzersOnly()" class="px-3 py-2.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold transition">
-            🔄 Re-Open Buzzers
-          </button>
-          <button onclick="clearStrikes()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition">
-            Clear Strikes
-          </button>
-          <button onclick="revealAllRemaining()" class="px-3 py-2.5 rounded-xl bg-blue-900/80 hover:bg-blue-800 border border-blue-500/60 text-blue-100 text-xs sm:text-sm font-semibold transition">
-            Reveal All
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="awardBank(1)" class="btn-crimson px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-95 transition">
-            <span>🏆 Award</span> <span id="award-btn-t1">Team Santa</span>
-          </button>
-          <button onclick="awardBank(2)" class="btn-emerald px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-95 transition">
-            <span>🏆 Award</span> <span id="award-btn-t2">Team Elves</span>
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-prev-stage" onclick="navigateStage(-1)" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs sm:text-sm font-semibold transition">
-            ← Prev
-          </button>
-          <button id="btn-next-stage" onclick="navigateStage(1)" class="btn-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition active:scale-95">
-            Next →
-          </button>
-        </div>
-      </div>
-    </main>
-
-    <!-- FAST MONEY VIEW (TV BOARD) -->
-    <section id="fast-money-view" class="hidden flex-1 flex flex-col gap-4">
-      <div class="feud-board-frame p-4 sm:p-6 flex-1 flex flex-col gap-4">
-        <div class="marquee-dots"></div>
-
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
-          <div>
-            <span id="fm-round-label" class="px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 font-display uppercase tracking-wider text-sm">
-              Round 1 • Fast Money
-            </span>
-            <h2 class="font-display text-2xl sm:text-3xl uppercase text-white mt-1 tracking-wide">⚡ Fast Money Lightning Round</h2>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2 bg-slate-950/90 border border-amber-400/50 rounded-2xl p-2 sm:p-3">
-            <div id="fm-timer-display" class="led-display font-display text-3xl sm:text-4xl text-yellow-300 px-3 py-1 rounded-xl min-w-[78px] text-center">20</div>
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center gap-1">
-                <button onclick="setFmTimer(20)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-200 border border-slate-600">20s</button>
-                <button onclick="setFmTimer(25)" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-200 border border-slate-600">25s</button>
-              </div>
-              <div class="flex items-center gap-1">
-                <button id="fm-timer-toggle" onclick="toggleFmTimer()" class="flex-1 px-2.5 py-1 rounded-lg btn-emerald text-xs font-bold">Start</button>
-                <button onclick="resetFmTimer()" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-600">Reset</button>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3 bg-slate-950/90 border-2 border-amber-400 rounded-2xl px-4 py-2">
-            <div class="text-right">
-              <div class="text-[11px] uppercase tracking-wider text-amber-300 font-bold">Combined Total</div>
-              <div class="text-xs text-slate-400">Goal: 200+ pts</div>
-            </div>
-            <div id="fm-total-score" class="font-display text-4xl sm:text-5xl text-yellow-300 min-w-[72px] text-center">0</div>
-          </div>
-        </div>
-
-        <div id="fm-winner-banner" class="hidden relative z-10 bg-gradient-to-r from-emerald-600 via-amber-500 to-red-600 p-0.5 rounded-2xl shadow-2xl animate-pulse">
-          <div class="bg-slate-950/90 rounded-2xl py-3 px-4 text-center">
-            <span class="font-display text-2xl sm:text-3xl uppercase tracking-wider text-yellow-300">🎉 200+ POINTS! FAST MONEY CHAMPIONS! 🎉</span>
-          </div>
-        </div>
-
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <button onclick="toggleHideP1()" class="px-3.5 py-2 rounded-xl bg-indigo-900/90 hover:bg-indigo-800 border border-indigo-400/60 text-indigo-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
-              <span>🙈</span> <span id="hide-p1-label">Hide Player 1 Answers</span>
-            </button>
-            <button onclick="triggerDuplicateBuzzer()" class="btn-crimson px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center gap-1.5 active:scale-95 transition">
-              <span>🚨</span> <span>DUPLICATE!</span>
-            </button>
-            <button onclick="toggleHostKey()" class="px-3.5 py-2 rounded-xl bg-amber-900/80 hover:bg-amber-800 border border-amber-400/60 text-amber-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
-              <span>⚡</span> <span>Quick-Pick Answers</span>
-            </button>
-          </div>
-          <button onclick="clearFastMoneyBoard()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-semibold transition">
-            Clear Answers
-          </button>
-        </div>
-
-        <!-- 2-Column Player 1 & Player 2 Fast Money Boards -->
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
-          <!-- Player 1 Column -->
-          <div class="bg-slate-950/75 border border-blue-400/40 rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-                <span class="font-display text-xl uppercase tracking-wider text-blue-300">Player 1</span>
-                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">20 Seconds</span>
-              </div>
-              <div id="fm-p1-rows" class="flex flex-col gap-2.5"></div>
-            </div>
-            <div class="flex items-center justify-between bg-slate-900/90 border border-blue-500/40 rounded-xl px-4 py-2.5 mt-2">
-              <span class="text-xs uppercase tracking-wider text-blue-200 font-bold">Player 1 Subtotal</span>
-              <span id="fm-p1-subtotal" class="font-display text-2xl text-yellow-300">0</span>
-            </div>
-          </div>
-
-          <!-- Player 2 Column -->
-          <div class="bg-slate-950/75 border border-emerald-400/40 rounded-2xl p-4 flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-3">
-                <span class="font-display text-xl uppercase tracking-wider text-emerald-300">Player 2</span>
-                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">25 Seconds</span>
-              </div>
-              <div id="fm-p2-rows" class="flex flex-col gap-2.5"></div>
-            </div>
-            <div class="flex items-center justify-between bg-slate-900/90 border border-emerald-500/40 rounded-xl px-4 py-2.5 mt-2">
-              <span class="text-xs uppercase tracking-wider text-emerald-200 font-bold">Player 2 Subtotal</span>
-              <span id="fm-p2-subtotal" class="font-display text-2xl text-yellow-300">0</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- FAST MONEY FOOTER CONTROL BAR -->
-      <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 shadow-xl">
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="awardFastMoneyBonus(1)" class="btn-crimson px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-95 transition">
-            <span>🏆 Award Fast Money Total to</span> <span id="fm-award-t1">Team Santa</span>
-          </button>
-          <button onclick="awardFastMoneyBonus(2)" class="btn-emerald px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 active:scale-95 transition">
-            <span>🏆 Award Fast Money Total to</span> <span id="fm-award-t2">Team Elves</span>
-          </button>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="navigateStage(-1)" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-xs sm:text-sm font-semibold transition">
-            ← Prev Stage
-          </button>
-          <button onclick="navigateStage(1)" class="btn-gold px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition active:scale-95">
-            Next Stage →
-          </button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <!-- ========================================================= -->
-  <!-- VIEW 2: HOST REMOTE (MOBILE PHONE CONTROLLER)             -->
-  <!-- ========================================================= -->
-  <div id="host-remote-view" class="hidden relative z-10 flex flex-col flex-1 w-full max-w-md mx-auto p-3.5 gap-3 pb-8">
-    <!-- Top Connection Status Bar -->
-    <div class="bg-slate-950/90 border border-blue-400/60 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg">
-      <div class="flex items-center gap-2 min-w-0">
-        <span id="host-conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-        <span id="host-conn-status" class="text-[11px] uppercase tracking-wider text-slate-300 font-bold truncate">Connecting...</span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="hr-room-badge" class="px-2 py-0.5 rounded bg-slate-900 border border-amber-400/50 font-display text-sm tracking-widest text-amber-300">----</span>
-        <button onclick="reconnectClient()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-bold text-slate-200">
-          ↻ Sync
-        </button>
-      </div>
-    </div>
-
-    <!-- Live Score Strip -->
-    <div class="grid grid-cols-3 gap-2 text-center">
-      <div class="bg-red-950/80 border border-red-500/50 rounded-xl p-2">
-        <div id="hr-t1-name" class="text-[11px] font-bold text-red-200 truncate">Team 1</div>
-        <div id="hr-t1-score" class="font-display text-2xl text-yellow-300">0</div>
-      </div>
-      <div class="bg-slate-900/90 border border-amber-400/50 rounded-xl p-2">
-        <div class="text-[11px] font-bold text-amber-200 uppercase">Bank</div>
-        <div id="hr-bank" class="font-display text-2xl text-yellow-300">0</div>
-      </div>
-      <div class="bg-emerald-950/80 border border-emerald-500/50 rounded-xl p-2">
-        <div id="hr-t2-name" class="text-[11px] font-bold text-emerald-200 truncate">Team 2</div>
-        <div id="hr-t2-score" class="font-display text-2xl text-yellow-300">0</div>
-      </div>
-    </div>
-
-    <!-- LIVE TEAM BUZZ-IN CARD & QUESTION GATE -->
-    <div id="hr-live-card" class="bg-slate-950/95 border-2 border-amber-400/70 rounded-2xl p-3.5 shadow-xl flex flex-col gap-2.5">
-      <div id="hr-gate-action-wrap"></div>
-      <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
-        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🚨 Buzzer Status</span>
-        <button onclick="sendHostCmd('RESET_BUZZERS')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-200 border border-amber-400/50 active:scale-95 transition">
-          🔄 Reset Buzzers
-        </button>
-      </div>
-      <div id="hr-buzz-display" class="text-sm text-slate-400 italic">Waiting for question to be displayed...</div>
-    </div>
-
-    <!-- Stage Switcher -->
-    <div class="flex items-center gap-2">
-      <button onclick="sendHostCmd('NAV_STAGE', { delta: -1 })" class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-sm">←</button>
-      <select id="hr-stage-selector" onchange="sendHostCmd('SET_STAGE', { index: parseInt(this.value, 10) })" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white"></select>
-      <button onclick="sendHostCmd('NAV_STAGE', { delta: 1 })" class="btn-gold px-3 py-2.5 rounded-xl font-bold text-sm">Next →</button>
-    </div>
-
-    <!-- MAIN QUESTION HOST CONTROLS -->
-    <div id="hr-main-panel" class="flex flex-col gap-3">
-      <div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3.5">
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-bold uppercase text-blue-300">Host Question Preview</span>
-          <span id="hr-visibility-pill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">Hidden on TV</span>
-        </div>
-        <div id="hr-question-text" class="text-base font-extrabold text-white mb-3"></div>
-        <div class="text-xs font-bold uppercase text-amber-300 mb-2">Tap Answer to Reveal on TV:</div>
-        <div id="hr-answer-buttons" class="flex flex-col gap-2"></div>
-      </div>
-
-      <!-- Giant Strike & Award Controls -->
-      <div class="grid grid-cols-2 gap-2">
-        <button onclick="sendHostCmd('STRIKE')" class="col-span-2 btn-crimson py-4 rounded-2xl font-display text-2xl uppercase tracking-wider active:scale-95 transition">
-          ❌ STRIKE (X) — <span id="hr-strike-count">0</span> / 3
-        </button>
-        <button onclick="sendHostCmd('CLEAR_STRIKES')" class="py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">
-          Clear Strikes
-        </button>
-        <button onclick="sendHostCmd('REVEAL_ALL')" class="py-2.5 rounded-xl bg-blue-900/90 border border-blue-500/60 text-blue-100 text-xs font-bold">
-          Reveal Remaining
-        </button>
-        <button onclick="sendHostCmd('AWARD_BANK', { team: 1 })" class="btn-crimson py-3 rounded-xl text-xs font-bold">
-          🏆 Award Pot to <span id="hr-award-t1">Team 1</span>
-        </button>
-        <button onclick="sendHostCmd('AWARD_BANK', { team: 2 })" class="btn-emerald py-3 rounded-xl text-xs font-bold">
-          🏆 Award Pot to <span id="hr-award-t2">Team 2</span>
-        </button>
-        <button onclick="sendHostCmd('NAV_STAGE', { delta: 1 })" class="col-span-2 btn-gold py-3.5 rounded-xl font-display text-lg uppercase tracking-wider active:scale-95 transition">
-          ➡️ Next Question (Auto-Clears Strikes)
-        </button>
-      </div>
-    </div>
-
-    <!-- FAST MONEY HOST CONTROLS -->
-    <div id="hr-fm-panel" class="hidden flex flex-col gap-3">
-      <div class="bg-slate-950/90 border border-amber-400/50 rounded-2xl p-3.5 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <span class="font-display text-xl uppercase text-amber-300">⚡ Fast Money Remote</span>
-          <span id="hr-fm-timer" class="led-display font-display text-2xl text-yellow-300 px-3 py-0.5 rounded-lg">20s</span>
-        </div>
-        <div class="grid grid-cols-4 gap-1.5">
-          <button onclick="sendHostCmd('FM_SET_TIMER', { secs: 20 })" class="py-2 rounded-lg bg-slate-800 text-xs font-bold text-amber-200 border border-slate-600">20s</button>
-          <button onclick="sendHostCmd('FM_SET_TIMER', { secs: 25 })" class="py-2 rounded-lg bg-slate-800 text-xs font-bold text-emerald-200 border border-slate-600">25s</button>
-          <button onclick="sendHostCmd('FM_TOGGLE_TIMER')" class="py-2 rounded-lg btn-emerald text-xs font-bold">Start/Pause</button>
-          <button onclick="sendHostCmd('FM_DUPLICATE')" class="py-2 rounded-lg btn-crimson text-xs font-bold">DUP! 🚨</button>
-        </div>
-        <button onclick="sendHostCmd('FM_TOGGLE_HIDE_P1')" class="w-full py-2.5 rounded-xl bg-indigo-900 border border-indigo-400 text-indigo-100 text-xs font-bold">
-          🙈 Toggle Hide Player 1 Answers
-        </button>
-
-        <!-- Target Player Selector for Quick-Pick -->
-        <div class="flex items-center gap-2 pt-1">
-          <span class="text-xs font-bold text-slate-300">Quick-Pick Target:</span>
-          <button id="hr-fm-target-p1" onclick="setHrFmTarget('p1')" class="flex-1 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold">Player 1</button>
-          <button id="hr-fm-target-p2" onclick="setHrFmTarget('p2')" class="flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold">Player 2</button>
-        </div>
-
-        <div id="hr-fm-questions" class="flex flex-col gap-3"></div>
-      </div>
-    </div>
-
-    <!-- Team Name Editor -->
-    <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
-      <div class="text-xs font-bold uppercase text-slate-400">Edit Team Names</div>
-      <div class="grid grid-cols-2 gap-2">
-        <input id="hr-edit-t1" type="text" placeholder="Team 1 Name" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-        <input id="hr-edit-t2" type="text" placeholder="Team 2 Name" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-white" />
-      </div>
-      <button onclick="updateTeamsFromHost()" class="py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-600">
-        Save Team Names
-      </button>
-    </div>
   </div>
 
   <!-- ========================================================= -->
@@ -2771,16 +2434,16 @@
     }
 
     /* =========================================================================
-       9. TV BOARD RENDERING & LOCAL CONTROLS
+9. TV BOARD RENDERING & LOCAL CONTROLS
        ========================================================================= */
     function setupTVListeners() {
       document.getElementById('team1-name').addEventListener('input', (e) => {
         state.team1Name = e.target.value || 'Team 1';
-        syncTeamButtonLabels(); saveState(); broadcastState();
+        syncTeamUI(); saveState(); broadcastState();
       });
       document.getElementById('team2-name').addEventListener('input', (e) => {
         state.team2Name = e.target.value || 'Team 2';
-        syncTeamButtonLabels(); saveState(); broadcastState();
+        syncTeamUI(); saveState(); broadcastState();
       });
       document.getElementById('stage-selector').addEventListener('change', (e) => {
         goToStage(parseInt(e.target.value, 10));
