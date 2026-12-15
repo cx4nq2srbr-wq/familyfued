@@ -268,7 +268,7 @@
             <div class="text-4xl mb-3">📱🔑</div>
             <h2 class="font-display text-2xl uppercase text-blue-300">Host Remote (Phone)</h2>
             <p class="text-slate-300 text-sm mt-1">
-              View secret answer keys, see live team buzz-ins &amp; submitted answers, reveal cards, and give strikes.
+              Display questions, see who buzzed in first, tap answers to reveal on TV, and give strikes.
             </p>
           </div>
           <div class="flex flex-col gap-2">
@@ -289,9 +289,9 @@
         <div class="bg-slate-950/85 backdrop-blur-md border-2 border-emerald-400/70 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-2xl hover:border-emerald-300 transition">
           <div>
             <div class="text-4xl mb-3">🚨🎮</div>
-            <h2 class="font-display text-2xl uppercase text-emerald-300">Team Controller (Phone)</h2>
+            <h2 class="font-display text-2xl uppercase text-emerald-300">Team Buzzer (Phone)</h2>
             <p class="text-slate-300 text-sm mt-1">
-              Pick Team 1 or Team 2, customize your team name, buzz in first, and submit answers to the Host!
+              Pick Team 1 or Team 2, customize your team name, and hit the giant buzzer as soon as the question appears!
             </p>
           </div>
           <div class="flex flex-col gap-2">
@@ -323,15 +323,16 @@
 
       <!-- Optional Advanced Phone DB Input if not scanned via QR -->
       <details class="w-full max-w-lg bg-slate-950/75 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-slate-300">
-        <summary class="cursor-pointer font-semibold text-amber-300">⚙️ Manual Firebase DB URL (Auto-filled when scanning TV QR code)</summary>
+        <summary class="cursor-pointer font-semibold text-emerald-300">✅ Built-in Cloud Sync Ready (Cellular &amp; Wi-Fi)</summary>
         <div class="mt-2 flex flex-col gap-1.5">
           <input
             id="manual-db-input"
             type="url"
-            placeholder="https://your-app-default-rtdb.firebaseio.com"
+            value="https://familyfued-ba8db-default-rtdb.firebaseio.com"
+            placeholder="https://familyfued-ba8db-default-rtdb.firebaseio.com"
             class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
           />
-          <p class="text-[11px] text-slate-400">Leave blank if you scanned the TV's QR code or are using zero-config PeerJS fallback.</p>
+          <p class="text-[11px] text-slate-400">Your Firebase database URL is built in permanently—phones connect automatically over 5G/LTE or any Wi-Fi.</p>
         </div>
       </details>
     </div>
@@ -414,7 +415,7 @@
           >
             <span>📱 Connect Phones</span>
             <span id="tv-room-pill" class="px-2 py-0.5 rounded bg-slate-950 text-amber-300 font-display tracking-widest">----</span>
-            <span id="tv-sync-pill" class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-950/80 text-slate-300">PeerJS</span>
+            <span id="tv-sync-pill" class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">5G/Cloud ✓</span>
             <span id="tv-badge-host" class="w-2.5 h-2.5 rounded-full bg-slate-500" title="Host Phone Status"></span>
           </button>
 
@@ -442,18 +443,18 @@
           </button>
         </div>
       </div>
-    </header>
-
-    <!-- LIVE BUZZ-IN / ANSWER SUBMISSION BANNER ON TV BOARD -->
+    <!-- LIVE BUZZ-IN BANNER ON TV BOARD -->
     <div id="tv-buzz-banner" class="hidden bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 rounded-2xl px-5 py-3 shadow-2xl flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <span class="text-2xl animate-bounce">🚨</span>
         <div>
           <div id="tv-buzz-text" class="font-display text-2xl sm:text-3xl uppercase tracking-wider leading-none">TEAM 1 BUZZED IN!</div>
-          <div id="tv-sub-hint" class="hidden text-xs font-extrabold uppercase tracking-wider text-slate-900 mt-0.5">📩 Answer submitted to Host Remote!</div>
+          <div class="text-xs font-extrabold uppercase tracking-wider text-slate-900 mt-0.5">Give your answer out loud!</div>
         </div>
       </div>
-      <button onclick="resetBuzzerAndSubmission()" class="px-3 py-1.5 rounded-lg bg-slate-950 text-amber-300 text-xs font-bold uppercase">Clear Alert</button>
+      <button onclick="resetBuzzersOnly()" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-900 text-amber-300 text-xs font-extrabold uppercase tracking-wider shadow">
+        🔄 Reset / Re-Open Buzzers
+      </button>
     </div>
 
     <!-- MAIN GAME BOARD VIEW -->
@@ -482,7 +483,18 @@
         </div>
 
         <div class="relative z-10 bg-slate-950/75 border-2 border-blue-400/40 rounded-2xl px-4 py-4 sm:py-5 mb-5 text-center shadow-inner">
-          <h2 id="question-text" class="text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-snug tracking-tight">
+          <div id="tv-question-standby" class="flex flex-col items-center justify-center gap-3 py-1">
+            <div class="text-xs sm:text-sm uppercase tracking-widest text-amber-300 font-bold">
+              🎄 Get Ready! Team Buzzers Unlock When Question Appears 🎄
+            </div>
+            <button
+              onclick="displayQuestionAndOpenBuzzers()"
+              class="btn-gold px-6 py-3 rounded-2xl font-display text-xl sm:text-2xl uppercase tracking-wider active:scale-95 transition shadow-xl flex items-center gap-2"
+            >
+              <span>📺</span> <span>Display Question &amp; Open Buzzers</span>
+            </button>
+          </div>
+          <h2 id="question-text" class="hidden text-xl sm:text-2xl md:text-3xl font-extrabold text-white leading-snug tracking-tight">
             Loading question...
           </h2>
         </div>
@@ -490,7 +502,8 @@
         <div id="answers-grid" class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4 my-auto"></div>
 
         <div class="relative z-10 mt-5 text-center text-xs text-slate-400 hidden md:block">
-          Laptop Shortcuts: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">1</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">6</kbd> Flip •
+          Laptop Shortcuts: <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">Space</kbd> Show Question •
+          <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">1</kbd>–<kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">6</kbd> Flip •
           <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-red-300">X</kbd> Strike •
           <kbd class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded text-amber-300">H</kbd> Local Host Key
         </div>
@@ -501,6 +514,9 @@
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="triggerStrike()" class="btn-crimson px-4 py-2.5 rounded-xl font-display uppercase tracking-wider text-base flex items-center gap-1.5 active:scale-95 transition">
             <span>❌</span> <span>STRIKE! (X)</span>
+          </button>
+          <button onclick="resetBuzzersOnly()" class="px-3 py-2.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-bold transition">
+            🔄 Re-Open Buzzers
           </button>
           <button onclick="clearStrikes()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition">
             Clear Strikes
@@ -587,56 +603,56 @@
           <button onclick="clearFastMoneyBoard()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-300 text-xs font-semibold transition">
             Clear Answers
           </button>
-        </div>
-
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1">
-          <div class="bg-slate-950/75 border border-blue-500/40 rounded-2xl p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <h3 class="font-display text-xl uppercase text-blue-300 tracking-wide">Player 1</h3>
-              <span class="text-sm font-bold text-amber-300">Subtotal: <span id="fm-p1-subtotal" class="font-display text-xl ml-1">0</span></span>
-            </div>
-            <div id="fm-p1-rows" class="flex flex-col gap-3 transition"></div>
-          </div>
-
-          <div class="bg-slate-950/75 border border-emerald-500/40 rounded-2xl p-4 flex flex-col gap-3">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <h3 class="font-display text-xl uppercase text-emerald-300 tracking-wide">Player 2</h3>
-              <span class="text-sm font-bold text-amber-300">Subtotal: <span id="fm-p2-subtotal" class="font-display text-xl ml-1">0</span></span>
-            </div>
-            <div id="fm-p2-rows" class="flex flex-col gap-3"></div>
-          </div>
-        </div>
-      </div>
-
-      <div class="bg-slate-950/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3">
-        <button onclick="navigateStage(-1)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-100 text-sm font-semibold transition">
-          ← Back
+    <!-- LIVE TEAM BUZZ-IN CARD & QUESTION GATE -->
+    <div id="hr-live-card" class="bg-slate-950/95 border-2 border-amber-400/70 rounded-2xl p-3.5 shadow-xl flex flex-col gap-2.5">
+      <div id="hr-gate-action-wrap"></div>
+      <div class="flex items-center justify-between pt-1 border-t border-slate-800/80">
+        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🚨 Buzzer Status</span>
+        <button onclick="sendHostCmd('RESET_BUZZERS')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-200 border border-amber-400/50 active:scale-95 transition">
+          🔄 Reset Buzzers
         </button>
-        <div class="flex items-center gap-2">
-          <button onclick="awardFastMoneyBonus(1)" class="btn-crimson px-3 py-2 rounded-xl text-xs font-bold">+ Add to <span id="fm-award-t1">Team 1</span></button>
-          <button onclick="awardFastMoneyBonus(2)" class="btn-emerald px-3 py-2 rounded-xl text-xs font-bold">+ Add to <span id="fm-award-t2">Team 2</span></button>
-        </div>
-        <button id="btn-fm-next" onclick="navigateStage(1)" class="btn-gold px-4 py-2.5 rounded-xl text-sm font-extrabold transition">Next Round →</button>
       </div>
-    </section>
-  </div>
+      <div id="hr-buzz-display" class="text-sm text-slate-400 italic">Waiting for question to be displayed...</div>
+    </div>
 
-  <!-- ========================================================= -->
-  <!-- VIEW 2: HOST REMOTE (MOBILE-FIRST PHONE UI)               -->
-  <!-- ========================================================= -->
-  <div id="host-remote-view" class="hidden relative z-10 flex flex-col flex-1 w-full max-w-xl mx-auto p-3 gap-3 pb-10">
-    <!-- Top Connection & Status Bar -->
-    <div class="bg-slate-950/90 border border-blue-500/50 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-lg">
-      <div class="flex items-center gap-2">
-        <span id="host-conn-dot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse"></span>
-        <div>
-          <div class="font-display text-lg uppercase text-blue-300 leading-none">Host Remote</div>
-          <div id="host-conn-status" class="text-[11px] text-slate-400">Connecting...</div>
+    <!-- Stage Switcher -->
+    <div class="flex items-center gap-2">
+      <button onclick="sendHostCmd('NAV_STAGE', { delta: -1 })" class="px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-white font-bold text-sm">←</button>
+      <select id="hr-stage-selector" onchange="sendHostCmd('SET_STAGE', { index: parseInt(this.value, 10) })" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm font-semibold text-white"></select>
+      <button onclick="sendHostCmd('NAV_STAGE', { delta: 1 })" class="btn-gold px-3 py-2.5 rounded-xl font-bold text-sm">Next →</button>
+    </div>
+
+    <!-- MAIN QUESTION HOST CONTROLS -->
+    <div id="hr-main-panel" class="flex flex-col gap-3">
+      <div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3.5">
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-xs font-bold uppercase text-blue-300">Host Question Preview</span>
+          <span id="hr-visibility-pill" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">Hidden on TV</span>
         </div>
+        <div id="hr-question-text" class="text-base font-extrabold text-white mb-3"></div>
+        <div class="text-xs font-bold uppercase text-amber-300 mb-2">Tap Answer to Reveal on TV:</div>
+        <div id="hr-answer-buttons" class="flex flex-col gap-2"></div>
       </div>
-      <div class="flex items-center gap-2">
-        <button onclick="reconnectClient()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300">
-          ↻ Sync
+
+      <!-- Giant Strike & Award Controls -->
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="sendHostCmd('STRIKE')" class="col-span-2 btn-crimson py-4 rounded-2xl font-display text-2xl uppercase tracking-wider active:scale-95 transition">
+          ❌ STRIKE (X) — <span id="hr-strike-count">0</span> / 3
+        </button>
+        <button onclick="sendHostCmd('CLEAR_STRIKES')" class="py-2.5 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold">
+          Clear Strikes
+        </button>
+        <button onclick="sendHostCmd('REVEAL_ALL')" class="py-2.5 rounded-xl bg-blue-900/90 border border-blue-500/60 text-blue-100 text-xs font-bold">
+          Reveal Remaining
+        </button>
+        <button onclick="sendHostCmd('AWARD_BANK', { team: 1 })" class="btn-crimson py-3 rounded-xl text-xs font-bold">
+          🏆 Award Pot to <span id="hr-award-t1">Team 1</span>
+        </button>
+        <button onclick="sendHostCmd('AWARD_BANK', { team: 2 })" class="btn-emerald py-3 rounded-xl text-xs font-bold">
+          🏆 Award Pot to <span id="hr-award-t2">Team 2</span>
+        </button>
+        <button onclick="sendHostCmd('NAV_STAGE', { delta: 1 })" class="col-span-2 btn-gold py-3.5 rounded-xl font-display text-lg uppercase tracking-wider active:scale-95 transition">
+          ➡️ Next Question (Auto-Clears Strikes)
         </button>
       </div>
     </div>
@@ -750,75 +766,94 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW 3: TEAM CONTROLLER (MOBILE-FIRST PHONE UI)           -->
+  <!-- VIEW 3: TEAM CONTROLLER (BUZZER-ONLY MOBILE-FIRST UI)     -->
   <!-- ========================================================= -->
   <div id="team-controller-view" class="hidden relative z-10 flex flex-col flex-1 w-full max-w-md mx-auto p-3.5 gap-3 justify-between pb-6">
-    <!-- Top Team Header -->
-    <div class="bg-slate-950/90 border-2 border-amber-400/60 rounded-2xl p-3.5 flex items-center justify-between shadow-xl">
-      <div class="min-w-0 flex-1 pr-2">
-        <div class="flex items-center gap-2">
-          <span id="tc-conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+    <!-- Top Team Header & Editable Name Pill -->
+    <div class="bg-slate-950/90 border-2 border-amber-400/60 rounded-2xl p-3.5 flex flex-col gap-2.5 shadow-xl">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="tc-conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
           <span id="tc-conn-status" class="text-[11px] uppercase tracking-wider text-slate-400 font-bold truncate">Connecting...</span>
         </div>
-        <h2 id="tc-team-name" class="font-display text-2xl uppercase text-white mt-0.5 truncate">Team 1</h2>
+        <span id="tc-team-badge" class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-200 shrink-0">
+          Team 1
+        </span>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <div class="text-right">
-          <div class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">My Score</div>
-          <div id="tc-team-score" class="led-display font-display text-2xl text-yellow-300 px-2.5 py-0.5 rounded-lg">0</div>
+
+      <!-- Editable Team Name Pill -->
+      <div class="flex items-center gap-2 bg-slate-900/95 border border-slate-700 focus-within:border-amber-400 rounded-xl px-3 py-1.5">
+        <span class="text-xs text-slate-400 shrink-0">✏️ Name:</span>
+        <input
+          id="tc-inline-name"
+          type="text"
+          maxlength="22"
+          aria-label="Edit Your Team Name"
+          onchange="updateTeamNameFromController(this.value)"
+          class="flex-1 bg-transparent font-display text-xl uppercase tracking-wide text-white focus:outline-none min-w-0"
+        />
+      </div>
+
+      <!-- Live Team 1 vs Team 2 Scoreboard -->
+      <div class="grid grid-cols-3 gap-2 text-center pt-0.5">
+        <div id="tc-score-card-1" class="bg-red-950/80 border border-red-500/50 rounded-xl py-1.5 px-2">
+          <div id="tc-sb-t1-name" class="text-[10px] font-bold text-red-200 truncate">Team 1</div>
+          <div id="tc-sb-t1-score" class="font-display text-2xl text-yellow-300 leading-tight">0</div>
         </div>
-        <div class="text-right">
-          <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Other</div>
-          <div id="tc-other-score" class="bg-slate-900 border border-slate-700 font-display text-xl text-slate-300 px-2.5 py-0.5 rounded-lg">0</div>
+        <div class="bg-slate-900/90 border border-amber-400/50 rounded-xl py-1.5 px-2">
+          <div class="text-[10px] font-bold text-amber-200 uppercase">Pot</div>
+          <div id="tc-bank-pill" class="font-display text-2xl text-yellow-300 leading-tight">0</div>
+        </div>
+        <div id="tc-score-card-2" class="bg-emerald-950/80 border border-emerald-500/50 rounded-xl py-1.5 px-2">
+          <div id="tc-sb-t2-name" class="text-[10px] font-bold text-emerald-200 truncate">Team 2</div>
+          <div id="tc-sb-t2-score" class="font-display text-2xl text-yellow-300 leading-tight">0</div>
         </div>
       </div>
     </div>
 
-    <!-- Current Question & Live Revealed Board Preview -->
+    <!-- Current Round / Question Header -->
     <div class="bg-slate-950/85 border border-blue-400/50 rounded-2xl p-3.5 shadow-lg">
       <div class="flex items-center justify-between mb-1">
         <span id="tc-round-label" class="text-xs font-bold uppercase tracking-wider text-amber-300">Round 1</span>
-        <span id="tc-bank-pill" class="text-xs font-bold text-yellow-300 bg-slate-900 px-2 py-0.5 rounded-full border border-amber-500/40">Bank: 0</span>
+        <span id="tc-gate-badge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">Standby</span>
       </div>
-      <div id="tc-question-text" class="text-base font-extrabold text-white leading-snug">Waiting for TV Board...</div>
+      <div id="tc-question-text" class="text-base sm:text-lg font-extrabold text-white leading-snug">
+        Eyes on the TV! Waiting for host...
+      </div>
       <div id="tc-revealed-list" class="mt-2.5 grid grid-cols-1 gap-1.5"></div>
     </div>
 
-    <!-- Giant Tactile BUZZ IN Button -->
-    <div class="flex flex-col items-center justify-center my-1">
-      <button
-        id="tc-buzz-btn"
-        onclick="teamBuzzIn()"
-        class="giant-buzzer w-44 h-44 sm:w-48 sm:h-48 rounded-full flex flex-col items-center justify-center text-white font-display uppercase tracking-wider text-2xl sm:text-3xl text-center px-3"
-      >
-        <span class="text-3xl sm:text-4xl mb-1">🚨</span>
-        <span id="tc-buzz-label">BUZZ IN!</span>
-      </button>
-      <div id="tc-buzz-status" class="mt-2.5 text-sm font-bold text-amber-300 min-h-[20px] text-center"></div>
+    <!-- GATED BUZZER ZONE: Hidden in Standby / Fast Money; Full-Width Giant Buzzer When Question is Displayed -->
+    <div class="flex-1 flex flex-col items-center justify-center my-1 min-h-[230px]">
+      <!-- Standby Waiting Screen (Buzzer Hidden) -->
+      <div id="tc-standby-card" class="w-full bg-slate-950/90 border-2 border-amber-400/40 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3">
+        <div class="text-5xl animate-pulse">👀📺</div>
+        <div id="tc-standby-title" class="font-display text-2xl uppercase tracking-wider text-amber-300">
+          Eyes on the TV!
+        </div>
+        <p id="tc-standby-desc" class="text-sm text-slate-300 max-w-xs leading-relaxed">
+          Waiting for the host to display the next question...
+        </p>
+      </div>
+
+      <!-- Active Full-Width Giant Buzzer (Shown ONLY when questionVisible === true on main questions) -->
+      <div id="tc-active-buzzer-wrap" class="hidden w-full flex flex-col items-center gap-3">
+        <button
+          id="tc-buzz-btn"
+          onpointerdown="handleBuzzerPointerDown(event)"
+          class="giant-buzzer w-full min-h-[210px] sm:min-h-[230px] rounded-3xl flex flex-col items-center justify-center text-white font-display uppercase tracking-wider text-4xl sm:text-5xl text-center px-4 touch-manipulation select-none"
+        >
+          <span id="tc-buzz-icon" class="text-5xl sm:text-6xl mb-2">🚨</span>
+          <span id="tc-buzz-label">BUZZ IN!</span>
+        </button>
+        <div id="tc-buzz-status" class="text-base font-extrabold text-amber-300 min-h-[24px] text-center"></div>
+      </div>
     </div>
 
-    <!-- Submit Answer Form -->
-    <form onsubmit="submitTeamAnswer(event)" class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3.5 flex flex-col gap-2 shadow-xl">
-      <label for="tc-answer-input" class="text-xs font-bold uppercase tracking-wider text-slate-300">Type Your Answer for Host:</label>
-      <div class="flex gap-2">
-        <input
-          id="tc-answer-input"
-          type="text"
-          autocomplete="off"
-          placeholder="Type answer here..."
-          class="flex-1 bg-slate-900 border border-slate-600 focus:border-amber-400 rounded-xl px-3 py-2.5 text-base text-white focus:outline-none"
-        />
-        <button type="submit" class="btn-gold px-4 py-2.5 rounded-xl font-display uppercase tracking-wider text-sm active:scale-95 transition">
-          Submit Answer to Host
-        </button>
-      </div>
-      <div id="tc-sent-confirm" class="hidden text-xs font-bold text-emerald-400 text-center">✅ Answer submitted to Host!</div>
-    </form>
-
     <!-- Bottom Reconnect Strip -->
-    <div class="text-center">
-      <button onclick="reconnectClient()" class="px-4 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">
-        ↻ Sync Now
+    <div class="flex items-center justify-center">
+      <button onclick="reconnectClient()" class="px-5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-300">
+        ↻ Sync With TV
       </button>
     </div>
   </div>
@@ -835,41 +870,12 @@
       </div>
 
       <!-- Sync Mode Status Badge -->
-      <div id="fb-status-badge" class="mb-3 px-3 py-2 rounded-xl bg-amber-950/80 border border-amber-500/60 text-amber-200 text-xs font-bold">
-        ⚠️ Using PeerJS Fallback (Same Wi-Fi recommended). Paste a free Firebase URL below for 5G/LTE cellular play!
-      </div>
-
-      <!-- Firebase Realtime Database URL Setup -->
-      <div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3.5 mb-4 text-left">
-        <label for="tv-firebase-url" class="block text-xs font-bold uppercase tracking-wider text-emerald-300 mb-1.5">
-          Firebase Realtime Database URL (Enables 5G/LTE &amp; Any Wi-Fi):
-        </label>
-        <div class="flex gap-2">
-          <input
-            id="tv-firebase-url"
-            type="url"
-            placeholder="https://your-app-default-rtdb.firebaseio.com"
-            class="flex-1 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
-          />
-          <button onclick="testAndSaveFirebaseUrl()" id="btn-test-fb" class="btn-emerald px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap active:scale-95 transition">
-            Test &amp; Save
-          </button>
-        </div>
-
-        <details class="mt-2.5 text-xs text-slate-300">
-          <summary class="cursor-pointer font-semibold text-amber-300 hover:text-amber-200">
-            📖 3-Step Free Setup Guide (Takes 60 Seconds — No Credit Card)
-          </summary>
-          <ol class="list-decimal list-inside space-y-1 mt-2 text-slate-300 leading-relaxed bg-slate-900/90 p-2.5 rounded-xl border border-slate-800">
-            <li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener" class="text-amber-300 underline font-semibold">console.firebase.google.com</a> and click <strong>Create a project</strong>.</li>
-            <li>In the left menu, go to <strong>Build → Realtime Database → Create Database</strong> and choose <strong>Start in Test Mode</strong>.</li>
-            <li>Copy the database URL (e.g. <code class="text-emerald-300">https://your-app-default-rtdb.firebaseio.com</code>), paste it above, and click <strong>Test &amp; Save</strong>!</li>
-          </ol>
-        </details>
+      <div id="fb-status-badge" class="mb-3 px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs font-bold">
+        ✅ Cloud Sync Active (Built-in Firebase) — Works on Cellular &amp; Any Wi-Fi
       </div>
 
       <!-- QR Code & Room Code -->
-      <p class="text-xs text-slate-300 mb-3">Scan this QR code with Host &amp; Team phones (auto-fills Room Code &amp; Cloud Sync URL):</p>
+      <p class="text-xs text-slate-300 mb-3">Scan this QR code with Host &amp; Team phones (auto-fills Room Code automatically):</p>
 
       <div class="bg-white p-3.5 rounded-2xl inline-block mb-3 shadow-inner">
         <div id="qrcode-container"></div>
@@ -886,6 +892,28 @@
         <div id="qr-status-t1" class="py-2 px-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-400">Team 1: Waiting</div>
         <div id="qr-status-t2" class="py-2 px-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-400">Team 2: Waiting</div>
       </div>
+
+      <!-- Collapsible Advanced Database Settings -->
+      <details class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3 mb-4 text-left">
+        <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-emerald-300">
+          ⚙️ Advanced Database Settings (Built-in Default)
+        </summary>
+        <div class="mt-2.5 flex flex-col gap-2">
+          <div class="flex gap-2">
+            <input
+              id="tv-firebase-url"
+              type="url"
+              value="https://familyfued-ba8db-default-rtdb.firebaseio.com"
+              placeholder="https://familyfued-ba8db-default-rtdb.firebaseio.com"
+              class="flex-1 bg-slate-900 border border-slate-600 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"
+            />
+            <button onclick="testAndSaveFirebaseUrl()" id="btn-test-fb" class="btn-emerald px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap active:scale-95 transition">
+              Test &amp; Save
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">Pre-configured with your permanent Firebase Realtime Database URL.</p>
+        </div>
+      </details>
 
       <button onclick="closeQrModal()" class="btn-gold w-full py-2.5 rounded-xl font-bold text-sm">Done — Back to Board</button>
     </div>
@@ -1337,12 +1365,13 @@
     /* =========================================================================
        4. GLOBAL STATE, FIREBASE CLOUD SYNC & PEERJS FALLBACK VARIABLES
        ========================================================================= */
+    const DEFAULT_FIREBASE_URL = "https://familyfued-ba8db-default-rtdb.firebaseio.com";
     const STORAGE_KEY = 'xmas_family_feud_2026_state_v2';
     const FB_URL_STORAGE_KEY = 'xmas_family_feud_2026_fb_url';
 
-    let appRole = null;       // 'tv' | 'host' | 'team'
-    let syncTransport = 'peerjs'; // 'firebase' | 'peerjs'
-    let firebaseDbUrl = '';   // Normalized without trailing slash
+    let appRole = null;           // 'tv' | 'host' | 'team'
+    let syncTransport = 'firebase'; // 'firebase' | 'peerjs'
+    let firebaseDbUrl = DEFAULT_FIREBASE_URL.replace(/\/+$/, '');
     let myTeamNum = 1;
     let myCustomTeamName = '';
     let roomCode = '';
@@ -1385,6 +1414,7 @@
       team1Score: 0,
       team2Score: 0,
       currentStageIndex: 0,
+      questionVisible: false,  // Standby gate: false until host displays question on TV
       roundBank: 0,
       multiplier: 1,
       strikes: 0,
@@ -1392,8 +1422,7 @@
       fastMoneyData: {},
       hideP1Answers: false,
       fmTimerSeconds: 20,
-      buzzedTeam: null,        // 1 | 2 | null
-      latestSubmission: null   // { team: 1|2, text: '...', ts: number } | null
+      buzzedTeam: null         // 1 | 2 | null
     };
 
     let fmTimerInitial = 20;
@@ -1443,195 +1472,162 @@
     function initApp() {
       startSnowfall();
 
-      // Load saved Firebase URL if present
+      // Always default to hardcoded Firebase URL unless overridden
       const savedFb = normalizeFirebaseUrl(localStorage.getItem(FB_URL_STORAGE_KEY) || '');
-      if (savedFb) {
-        firebaseDbUrl = savedFb;
-        const tvInput = document.getElementById('tv-firebase-url');
-        const manInput = document.getElementById('manual-db-input');
-        if (tvInput) tvInput.value = savedFb;
-        if (manInput) manInput.value = savedFb;
-      }
+      firebaseDbUrl = savedFb || normalizeFirebaseUrl(DEFAULT_FIREBASE_URL);
 
-      // Check ?room=XXXX&db=... query params
+      const tvInput = document.getElementById('tv-firebase-url');
+      const manInput = document.getElementById('manual-db-input');
+      if (tvInput) tvInput.value = firebaseDbUrl;
+      if (manInput) manInput.value = firebaseDbUrl;
+
+      // Check ?room=XXXX&role=host|team1|team2&db=... query params
       const params = new URLSearchParams(window.location.search);
       const urlRoom = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+      const urlRole = (params.get('role') || '').toLowerCase();
       const urlDb = normalizeFirebaseUrl(params.get('db') || '');
 
       if (urlDb) {
         firebaseDbUrl = urlDb;
-        const manInput = document.getElementById('manual-db-input');
         if (manInput) manInput.value = urlDb;
       }
 
       if (urlRoom.length === 4) {
         document.getElementById('prefilled-room-banner').classList.remove('hidden');
         document.getElementById('prefilled-room-code').textContent = urlRoom;
-        document.getElementById('prefilled-sync-mode').textContent = firebaseDbUrl ? 'Cloud Sync (5G/Wi-Fi)' : 'PeerJS Direct';
+        document.getElementById('prefilled-sync-mode').textContent = 'Cloud Sync (5G/Wi-Fi)';
         document.getElementById('host-room-input').value = urlRoom;
         document.getElementById('team-room-input').value = urlRoom;
-        // Highlight Phone Role Cards when scanned from a phone
         const tvCard = document.getElementById('role-card-tv');
         if (tvCard) tvCard.classList.add('opacity-60');
+
+        if (urlRole === 'host') {
+          startAsHostRemote();
+        } else if (urlRole === 'team1') {
+          startAsTeamController(1);
+        } else if (urlRole === 'team2') {
+          startAsTeamController(2);
+        }
       }
     }
 
     function generateRoomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let code = '';
-      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
       return code;
+    }
+
+    function showOnlyView(viewId) {
+      ['role-selector-view', 'tv-board-wrapper', 'host-remote-view', 'team-controller-view'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== viewId);
+      });
     }
 
     function startAsTVBoard() {
       appRole = 'tv';
+      getAudioCtx();
       loadState();
       roomCode = generateRoomCode();
-      document.getElementById('role-selector-view').classList.add('hidden');
-      document.getElementById('tv-board-wrapper').classList.remove('hidden');
+      state.questionVisible = false;
+      state.strikes = 0;
+      state.roundBank = 0;
+      state.revealedIndices = [];
+      state.buzzedTeam = null;
 
+      showOnlyView('tv-board-wrapper');
       populateStageDropdown('stage-selector');
       syncTeamUI();
-      renderCurrentStage();
       setupTVListeners();
-
-      if (firebaseDbUrl) {
-        startTVFirebaseSync(firebaseDbUrl);
-      } else {
-        startTVPeerFallback();
-      }
+      renderCurrentStage();
+      renderTVBuzzBanner();
       renderQrCode();
+      initTVTransport();
+      broadcastState();
     }
 
     function startAsHostRemote() {
-      const code = (document.getElementById('host-room-input').value || '').trim().toUpperCase();
+      const code = (document.getElementById('host-room-input').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
       if (code.length !== 4) {
-        showToast('Please enter the 4-letter Room Code from the TV!');
+        showToast('Enter the 4-letter Room Code from the TV!');
         return;
       }
-      const manualDb = normalizeFirebaseUrl(document.getElementById('manual-db-input').value || '');
+      const manualDb = normalizeFirebaseUrl(document.getElementById('manual-db-input')?.value || '');
       if (manualDb) firebaseDbUrl = manualDb;
 
       appRole = 'host';
       roomCode = code;
-      document.getElementById('role-selector-view').classList.add('hidden');
-      document.getElementById('host-remote-view').classList.remove('hidden');
+      showOnlyView('host-remote-view');
       populateStageDropdown('hr-stage-selector');
+      renderHostRemoteUI();
       initClientTransport();
     }
 
     function startAsTeamController(teamNum) {
-      const code = (document.getElementById('team-room-input').value || '').trim().toUpperCase();
+      const code = (document.getElementById('team-room-input').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
       if (code.length !== 4) {
-        showToast('Please enter the 4-letter Room Code from the TV!');
+        showToast('Enter the 4-letter Room Code from the TV!');
         return;
       }
-      const manualDb = normalizeFirebaseUrl(document.getElementById('manual-db-input').value || '');
+      const manualDb = normalizeFirebaseUrl(document.getElementById('manual-db-input')?.value || '');
       if (manualDb) firebaseDbUrl = manualDb;
 
       appRole = 'team';
       myTeamNum = teamNum;
       myCustomTeamName = (document.getElementById('team-custom-name-input').value || '').trim();
       roomCode = code;
-      document.getElementById('role-selector-view').classList.add('hidden');
-      document.getElementById('team-controller-view').classList.remove('hidden');
+
+      showOnlyView('team-controller-view');
+      const inlineInput = document.getElementById('tc-inline-name');
+      if (inlineInput) inlineInput.value = myCustomTeamName || (teamNum === 1 ? state.team1Name : state.team2Name);
+      renderTeamControllerUI();
       initClientTransport();
     }
 
     /* =========================================================================
-       6A. FIREBASE REALTIME DATABASE SYNC (PRIMARY — CELLULAR + ANY WI-FI)
+       6. TV BOARD TRANSPORT (FIREBASE CLOUD SYNC + PEERJS FALLBACK)
        ========================================================================= */
-    async function testAndSaveFirebaseUrl() {
-      const input = document.getElementById('tv-firebase-url');
-      const btn = document.getElementById('btn-test-fb');
-      const url = normalizeFirebaseUrl(input.value);
-      if (!url) {
-        showToast('Please paste your Firebase Realtime Database URL first!');
-        return;
+    function initTVTransport() {
+      syncTransport = firebaseDbUrl ? 'firebase' : 'peerjs';
+      if (syncTransport === 'firebase') {
+        initTVFirebase();
       }
-
-      btn.disabled = true;
-      btn.textContent = 'Testing...';
-
-      try {
-        const testEndpoint = `${url}/_ping.json`;
-        const putRes = await fetch(testEndpoint, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ok: true, ts: Date.now() })
-        });
-        if (!putRes.ok) throw new Error(`HTTP ${putRes.status}`);
-
-        const getRes = await fetch(testEndpoint);
-        if (!getRes.ok) throw new Error(`HTTP ${getRes.status}`);
-
-        firebaseDbUrl = url;
-        localStorage.setItem(FB_URL_STORAGE_KEY, url);
-        startTVFirebaseSync(url);
-        renderQrCode();
-        showToast('✅ Cloud Sync Active! Works on 5G/LTE & any Wi-Fi.');
-      } catch (err) {
-        console.error('Firebase test failed:', err);
-        showToast('❌ Could not write to Firebase URL. Ensure Realtime Database is in Test Mode!');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Test & Save';
-      }
+      initTVPeerFallback();
     }
 
-    function startTVFirebaseSync(dbUrl) {
-      syncTransport = 'firebase';
-      firebaseDbUrl = dbUrl;
+    function initTVFirebase() {
+      if (tvActionsEventSource) { try { tvActionsEventSource.close(); } catch (e) {} tvActionsEventSource = null; }
+      if (tvActionsPollTimer) { clearInterval(tvActionsPollTimer); tvActionsPollTimer = null; }
 
-      // Update UI badges
-      const pill = document.getElementById('tv-sync-pill');
-      if (pill) {
-        pill.textContent = '5G/Cloud ✓';
-        pill.className = 'text-[10px] uppercase px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold';
-      }
-      const badge = document.getElementById('fb-status-badge');
-      if (badge) {
-        badge.className = 'mb-3 px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs font-bold';
-        badge.textContent = '✅ Cloud Sync Active — Works on Cellular & Any Wi-Fi';
-      }
+      const roomBaseUrl = `${firebaseDbUrl}/rooms/${roomCode}`;
+      fetch(`${roomBaseUrl}/actions.json`, { method: 'DELETE' }).catch(() => {});
 
-      // Stop PeerJS if active
-      if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
-      stopTVFirebaseListeners();
-
-      // Clear old actions for this room & push initial canonical state
-      fetch(`${firebaseDbUrl}/rooms/${roomCode}/actions.json`, { method: 'DELETE' }).catch(() => {});
-      pushStateToFirebase();
-
-      // Subscribe to incoming actions via Server-Sent Events (EventSource)
       try {
-        tvActionsEventSource = new EventSource(`${firebaseDbUrl}/rooms/${roomCode}/actions.json`);
-        const handleSsePayload = (e) => {
-          if (!e.data || e.data === 'null') return;
+        tvActionsEventSource = new EventSource(`${roomBaseUrl}/actions.json`);
+        tvActionsEventSource.addEventListener('put', (e) => {
+          if (!e.data) return;
           try {
             const parsed = JSON.parse(e.data);
-            const data = parsed.data !== undefined ? parsed.data : parsed;
-            if (!data || typeof data !== 'object') return;
-            if (data.type) {
-              processIncomingAction(parsed.path || String(data.ts || Math.random()), data);
-            } else {
-              Object.entries(data).forEach(([key, actionObj]) => {
-                if (actionObj && typeof actionObj === 'object') {
-                  processIncomingAction(key, actionObj);
-                }
+            if (parsed.path === '/' && parsed.data && typeof parsed.data === 'object') {
+              Object.entries(parsed.data).forEach(([key, actionObj]) => {
+                if (actionObj && typeof actionObj === 'object') processIncomingAction(key, actionObj);
               });
+            } else if (parsed.path && parsed.path.length > 1 && parsed.data && typeof parsed.data === 'object') {
+              const key = parsed.path.replace(/^\//, '');
+              processIncomingAction(key, parsed.data);
             }
           } catch (err) {}
-        };
-        tvActionsEventSource.addEventListener('put', handleSsePayload);
-        tvActionsEventSource.addEventListener('patch', handleSsePayload);
+        });
       } catch (e) {}
 
-      // 1.5s Polling Fallback for actions (ensures reliability even if SSE drops)
+      // 1.2s Polling Fallback for actions (ensures reliability on mobile 5G/LTE even if SSE drops)
       tvActionsPollTimer = setInterval(async () => {
         if (appRole !== 'tv' || syncTransport !== 'firebase') return;
         try {
-          const res = await fetch(`${firebaseDbUrl}/rooms/${roomCode}/actions.json`);
+          const res = await fetch(`${roomBaseUrl}/actions.json`);
           if (!res.ok) return;
           const actions = await res.json();
           if (actions && typeof actions === 'object') {
@@ -1642,146 +1638,100 @@
             });
           }
         } catch (e) {}
-      }, 1500);
+      }, 1200);
     }
 
-    function stopTVFirebaseListeners() {
-      if (tvActionsEventSource) { try { tvActionsEventSource.close(); } catch (e) {} tvActionsEventSource = null; }
-      if (tvActionsPollTimer) { clearInterval(tvActionsPollTimer); tvActionsPollTimer = null; }
-    }
-
-    let pushDebounceTimer = null;
-    function pushStateToFirebase() {
-      if (appRole !== 'tv' || syncTransport !== 'firebase' || !firebaseDbUrl) return;
-      clearTimeout(pushDebounceTimer);
-      pushDebounceTimer = setTimeout(() => {
-        fetch(`${firebaseDbUrl}/rooms/${roomCode}/state.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
-        }).catch((e) => console.warn('Firebase state PUT error:', e));
-      }, 40);
-    }
-
-    function processIncomingAction(actionId, data) {
-      if (!actionId || processedActionIds.has(actionId)) return;
-      processedActionIds.add(actionId);
-
-      // Delete processed action from queue to keep DB clean
-      if (syncTransport === 'firebase' && firebaseDbUrl) {
-        const cleanKey = String(actionId).replace(/^\/+/, '');
-        if (cleanKey && !cleanKey.includes('/')) {
-          fetch(`${firebaseDbUrl}/rooms/${roomCode}/actions/${cleanKey}.json`, { method: 'DELETE' }).catch(() => {});
-        }
-      }
-
-      handleActionPayload(data);
-    }
-
-    /* =========================================================================
-       6B. PEERJS FALLBACK WITH STUN + OPENRELAY TURN SERVERS
-       ========================================================================= */
-    function startTVPeerFallback() {
-      syncTransport = 'peerjs';
-      const pill = document.getElementById('tv-sync-pill');
-      if (pill) {
-        pill.textContent = 'PeerJS';
-        pill.className = 'text-[10px] uppercase px-1.5 py-0.5 rounded bg-slate-950/80 text-slate-300';
-      }
-
-      if (typeof Peer === 'undefined') {
-        showToast('PeerJS offline — running in Local Laptop Mode');
-        return;
-      }
-
-      const peerId = `cff2026-${roomCode}`;
-      peer = new Peer(peerId, { config: PEER_ICE_CONFIG });
-
-      peer.on('open', () => {
-        showToast(`TV Board Ready! Room Code: ${roomCode}`);
-      });
-
-      peer.on('connection', (conn) => {
-        const entry = { conn, role: 'unknown', team: null };
-        tvConnections.push(entry);
-
-        conn.on('open', () => {
-          conn.send({ type: 'STATE', state });
-        });
-
-        conn.on('data', (data) => {
-          if (data && data.type === 'IDENTIFY') {
-            entry.role = data.role;
-            entry.team = data.team || null;
-          }
-          handleActionPayload(data);
-        });
-
-        conn.on('close', () => {
-          tvConnections = tvConnections.filter((c) => c.conn !== conn);
-          updateTVConnectionBadges();
-        });
-      });
-
-      peer.on('error', (err) => {
-        console.warn('PeerJS TV error:', err);
-      });
-    }
-
-    function renderQrCode() {
-      document.getElementById('tv-room-pill').textContent = roomCode;
-      document.getElementById('qr-room-code-text').textContent = roomCode;
-
-      const qrContainer = document.getElementById('qrcode-container');
-      qrContainer.innerHTML = '';
-      let joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
-      if (firebaseDbUrl) {
-        joinUrl += `&db=${encodeURIComponent(firebaseDbUrl)}`;
-      }
+    function initTVPeerFallback() {
+      if (peer) { try { peer.destroy(); } catch (e) {} }
       try {
-        new QRCode(qrContainer, { text: joinUrl, width: 185, height: 185, colorDark: '#051f16', colorLight: '#ffffff' });
+        peer = new Peer(`cff2026-${roomCode}`, { config: PEER_ICE_CONFIG });
+        peer.on('connection', (conn) => {
+          const entry = { conn, role: null, team: null };
+          tvConnections.push(entry);
+          conn.on('data', (data) => {
+            if (!data || typeof data !== 'object') return;
+            if (data.type === 'IDENTIFY') {
+              entry.role = data.role;
+              entry.team = data.team;
+              updateTVConnectionBadges();
+            }
+            processIncomingAction(`peer-${Date.now()}-${Math.random()}`, data);
+          });
+          conn.on('close', () => {
+            tvConnections = tvConnections.filter((c) => c !== entry);
+            updateTVConnectionBadges();
+          });
+        });
       } catch (e) {}
     }
 
     function broadcastState() {
       if (appRole !== 'tv') return;
-      if (syncTransport === 'firebase') {
-        pushStateToFirebase();
-      } else {
-        tvConnections.forEach((c) => {
-          if (c.conn && c.conn.open) {
-            try { c.conn.send({ type: 'STATE', state }); } catch (e) {}
-          }
-        });
+      const payload = {
+        team1Name: state.team1Name,
+        team2Name: state.team2Name,
+        team1Score: state.team1Score,
+        team2Score: state.team2Score,
+        currentStageIndex: state.currentStageIndex,
+        questionVisible: Boolean(state.questionVisible),
+        roundBank: state.roundBank,
+        multiplier: state.multiplier,
+        strikes: state.strikes,
+        revealedIndices: state.revealedIndices,
+        fastMoneyData: state.fastMoneyData,
+        hideP1Answers: state.hideP1Answers,
+        fmTimerSeconds: state.fmTimerSeconds,
+        buzzedTeam: state.buzzedTeam
+      };
+
+      if (syncTransport === 'firebase' && firebaseDbUrl) {
+        fetch(`${firebaseDbUrl}/rooms/${roomCode}/state.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(() => {});
       }
+
+      tvConnections.forEach((c) => {
+        if (c.conn && c.conn.open) {
+          try { c.conn.send({ type: 'STATE', state: payload }); } catch (e) {}
+        }
+      });
     }
 
-    /* =========================================================================
-       6C. UNIFIED TV ACTION PROCESSOR
-       ========================================================================= */
-    function handleActionPayload(data) {
-      if (!data || !data.type) return;
+    function processIncomingAction(actionId, action) {
+      if (processedActionIds.has(actionId)) return;
+      processedActionIds.add(actionId);
+      if (processedActionIds.size > 400) {
+        const first = processedActionIds.values().next().value;
+        processedActionIds.delete(first);
+      }
 
-      if (data.type === 'IDENTIFY' || data.type === 'JOIN') {
-        const now = Date.now();
-        if (data.role === 'host') connectedPhones.host = now;
-        if (data.role === 'team' && data.team === 1) {
-          connectedPhones.t1 = now;
-          if (data.teamName) { state.team1Name = data.teamName; saveState(); syncTeamUI(); }
+      // Clean up processed action in Firebase
+      if (syncTransport === 'firebase' && firebaseDbUrl && !String(actionId).startsWith('peer-')) {
+        fetch(`${firebaseDbUrl}/rooms/${roomCode}/actions/${actionId}.json`, { method: 'DELETE' }).catch(() => {});
+      }
+
+      if (action.type === 'JOIN' || action.type === 'IDENTIFY') {
+        if (action.role === 'host') connectedPhones.host += 1;
+        if (action.role === 'team' && action.team === 1) {
+          connectedPhones.t1 += 1;
+          if (action.teamName) { state.team1Name = action.teamName; syncTeamUI(); saveState(); }
         }
-        if (data.role === 'team' && data.team === 2) {
-          connectedPhones.t2 = now;
-          if (data.teamName) { state.team2Name = data.teamName; saveState(); syncTeamUI(); }
+        if (action.role === 'team' && action.team === 2) {
+          connectedPhones.t2 += 1;
+          if (action.teamName) { state.team2Name = action.teamName; syncTeamUI(); saveState(); }
         }
         updateTVConnectionBadges();
         broadcastState();
-        showToast(data.role === 'host' ? '📱 Host Remote connected!' : `🎮 ${data.teamName || ('Team ' + data.team)} connected!`);
         return;
       }
 
-      if (data.type === 'BUZZ') {
-        if (!state.buzzedTeam) {
-          state.buzzedTeam = data.team;
+      if (action.type === 'BUZZ') {
+        const stage = GAME_STAGES[state.currentStageIndex];
+        // First-write-wins lockout: only accept buzz when question is displayed on main board and no team has buzzed yet
+        if (stage && stage.type === 'main' && state.questionVisible && !state.buzzedTeam && (action.team === 1 || action.team === 2)) {
+          state.buzzedTeam = action.team;
           playBuzzIn();
           renderTVBuzzBanner();
           broadcastState();
@@ -1789,40 +1739,91 @@
         return;
       }
 
-      if (data.type === 'SUBMIT_ANSWER') {
-        state.latestSubmission = { team: data.team, text: String(data.text || '').trim(), ts: Date.now() };
-        playTick(true);
-        renderTVBuzzBanner();
-        broadcastState();
-        return;
+      if (action.type === 'HOST_CMD') {
+        handleHostCommand(action.cmd, action.payload || {});
       }
+    }
 
-      if (data.type === 'HOST_CMD') {
-        const p = data.payload || {};
-        switch (data.cmd) {
-          case 'REVEAL_ANSWER': flipCard(p.idx); break;
-          case 'STRIKE': triggerStrike(); break;
-          case 'CLEAR_STRIKES': clearStrikes(); break;
-          case 'REVEAL_ALL': revealAllRemaining(); break;
-          case 'AWARD_BANK': awardBank(p.team); break;
-          case 'NAV_STAGE': navigateStage(p.delta); break;
-          case 'SET_STAGE': goToStage(p.index); break;
-          case 'CLEAR_BUZZ_AND_SUBMISSION':
-            resetBuzzerAndSubmission();
-            break;
-          case 'UPDATE_TEAMS':
-            if (p.t1) state.team1Name = p.t1;
-            if (p.t2) state.team2Name = p.t2;
-            saveState(); syncTeamUI(); broadcastState();
-            break;
-          case 'FM_SET_TIMER': setFmTimer(p.secs); break;
-          case 'FM_TOGGLE_TIMER': toggleFmTimer(); break;
-          case 'FM_TOGGLE_HIDE_P1': toggleHideP1(); break;
-          case 'FM_DUPLICATE': triggerDuplicateBuzzer(); break;
-          case 'FM_QUICK_PICK':
-            quickPickFmAnswer(p.stageId, p.playerKey, p.qIdx, p.text, p.pts);
-            break;
-        }
+    function handleHostCommand(cmd, payload) {
+      switch (cmd) {
+        case 'SHOW_QUESTION':
+          displayQuestionAndOpenBuzzers();
+          break;
+        case 'RESET_BUZZERS':
+          resetBuzzersOnly();
+          break;
+        case 'REVEAL_ANSWER':
+          if (!state.questionVisible) displayQuestionAndOpenBuzzers();
+          flipCard(payload.idx);
+          break;
+        case 'REVEAL_ALL':
+          if (!state.questionVisible) displayQuestionAndOpenBuzzers();
+          revealAllRemaining();
+          break;
+        case 'STRIKE':
+          triggerStrike();
+          break;
+        case 'CLEAR_STRIKES':
+          clearStrikes();
+          break;
+        case 'AWARD_BANK':
+          awardBank(payload.team);
+          break;
+        case 'NAV_STAGE':
+          navigateStage(payload.delta || 1);
+          break;
+        case 'SET_STAGE':
+          goToStage(payload.index);
+          break;
+        case 'UPDATE_TEAMS':
+          if (payload.t1) state.team1Name = payload.t1;
+          if (payload.t2) state.team2Name = payload.t2;
+          syncTeamUI();
+          saveState();
+          broadcastState();
+          break;
+        case 'FM_SET_TIMER':
+          setFmTimer(payload.secs || 20);
+          break;
+        case 'FM_TOGGLE_TIMER':
+          toggleFmTimer();
+          break;
+        case 'FM_DUPLICATE':
+          triggerDuplicateBuzzer();
+          break;
+        case 'FM_TOGGLE_HIDE_P1':
+          toggleHideP1();
+          break;
+        case 'FM_QUICK_PICK':
+          quickPickFmAnswer(payload.stageId, payload.playerKey, payload.qIdx, payload.text, payload.pts);
+          break;
+        default:
+          break;
+      }
+    }
+
+    async function testAndSaveFirebaseUrl() {
+      const input = document.getElementById('tv-firebase-url');
+      const btn = document.getElementById('btn-test-fb');
+      const url = normalizeFirebaseUrl(input.value);
+      if (!url) { showToast('Enter a valid Firebase URL'); return; }
+      btn.textContent = 'Testing...';
+      try {
+        const res = await fetch(`${url}/ping.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ts: Date.now() })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        firebaseDbUrl = url;
+        localStorage.setItem(FB_URL_STORAGE_KEY, url);
+        initTVFirebase();
+        broadcastState();
+        showToast('✅ Cloud Sync connected & saved!');
+      } catch (e) {
+        showToast('❌ Could not reach Firebase URL');
+      } finally {
+        btn.textContent = 'Test & Save';
       }
     }
 
@@ -1831,12 +1832,12 @@
       const hasT1 = connectedPhones.t1 > 0 || tvConnections.some((c) => c.role === 'team' && c.team === 1);
       const hasT2 = connectedPhones.t2 > 0 || tvConnections.some((c) => c.role === 'team' && c.team === 2);
 
-      const dotHost = document.getElementById('tv-badge-host');
-      const dotT1 = document.getElementById('tv-badge-t1');
-      const dotT2 = document.getElementById('tv-badge-t2');
-      if (dotHost) dotHost.className = `w-2.5 h-2.5 rounded-full ${hasHost ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-500'}`;
-      if (dotT1) dotT1.className = `w-2 h-2 rounded-full ${hasT1 ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-slate-600'}`;
-      if (dotT2) dotT2.className = `w-2 h-2 rounded-full ${hasT2 ? 'bg-emerald-400 shadow-[0_0_6px_#34d399]' : 'bg-slate-600'}`;
+      const bHost = document.getElementById('tv-badge-host');
+      const b1 = document.getElementById('tv-badge-t1');
+      const b2 = document.getElementById('tv-badge-t2');
+      if (bHost) bHost.className = `w-2.5 h-2.5 rounded-full ${hasHost ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-500'}`;
+      if (b1) b1.className = `w-2 h-2 rounded-full ${hasT1 ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}`;
+      if (b2) b2.className = `w-2 h-2 rounded-full ${hasT2 ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}`;
 
       const qh = document.getElementById('qr-status-host');
       const q1 = document.getElementById('qr-status-t1');
@@ -1873,7 +1874,6 @@
 
       const stateUrl = `${firebaseDbUrl}/rooms/${roomCode}/state.json`;
 
-      // Send JOIN action immediately
       sendClientAction({
         type: 'JOIN',
         role: appRole,
@@ -1881,10 +1881,8 @@
         teamName: appRole === 'team' ? myCustomTeamName : ''
       });
 
-      // Immediate GET fetch
       fetchClientFirebaseState(stateUrl);
 
-      // Subscribe to live state changes via Server-Sent Events (EventSource)
       try {
         clientStateEventSource = new EventSource(stateUrl);
         clientStateEventSource.addEventListener('put', (e) => {
@@ -1903,17 +1901,17 @@
         });
       } catch (e) {}
 
-      // 2s Polling Fallback + visibilitychange wake-up sync
+      // 1.2s Polling Fallback + visibilitychange wake-up sync
       clientStatePollTimer = setInterval(() => {
         fetchClientFirebaseState(stateUrl);
-      }, 2000);
+      }, 1200);
     }
 
     async function fetchClientFirebaseState(stateUrl) {
       try {
         const res = await fetch(stateUrl);
         if (!res.ok) {
-          setClientStatus('DB Error — tap Sync Now', false);
+          setClientStatus('DB Error — tap Sync', false);
           return;
         }
         const remoteState = await res.json();
@@ -1923,19 +1921,18 @@
           setClientStatus(`Waiting for TV (Room ${roomCode})...`, false);
         }
       } catch (e) {
-        setClientStatus('Offline — tap Sync Now', false);
+        setClientStatus('Offline — tap Sync', false);
       }
     }
 
     function applyClientState(remoteState) {
-      // Ensure arrays/objects survive Firebase null-stripping on empty arrays
       state = {
         ...state,
         ...remoteState,
+        questionVisible: Boolean(remoteState.questionVisible),
         revealedIndices: Array.isArray(remoteState.revealedIndices) ? remoteState.revealedIndices : [],
         fastMoneyData: remoteState.fastMoneyData || {},
-        buzzedTeam: remoteState.buzzedTeam || null,
-        latestSubmission: remoteState.latestSubmission || null
+        buzzedTeam: remoteState.buzzedTeam || null
       };
       setClientStatus(`Cloud Connected • Room ${roomCode}`, true);
       if (appRole === 'host') renderHostRemoteUI();
@@ -2038,25 +2035,54 @@
       document.getElementById('hr-award-t2').textContent = state.team2Name;
       document.getElementById('hr-stage-selector').value = state.currentStageIndex;
 
-      const buzzEl = document.getElementById('hr-buzz-display');
-      if (state.buzzedTeam) {
-        const tName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
-        buzzEl.innerHTML = `<span class="inline-block px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-sm">🚨 ${escapeHtml(tName)} BUZZED IN FIRST!</span>`;
-      } else {
-        buzzEl.textContent = 'No active buzz-in.';
-      }
-
-      const subBox = document.getElementById('hr-submission-display');
-      if (state.latestSubmission && state.latestSubmission.text) {
-        subBox.classList.remove('hidden');
-        const subTeamName = state.latestSubmission.team === 1 ? state.team1Name : state.team2Name;
-        document.getElementById('hr-sub-team').textContent = `${subTeamName} submitted:`;
-        document.getElementById('hr-sub-text').textContent = `"${state.latestSubmission.text}"`;
-      } else {
-        subBox.classList.add('hidden');
-      }
+      const strikeCountEl = document.getElementById('hr-strike-count');
+      if (strikeCountEl) strikeCountEl.textContent = state.strikes;
 
       const stage = GAME_STAGES[state.currentStageIndex];
+      const gateWrap = document.getElementById('hr-gate-action-wrap');
+      const visPill = document.getElementById('hr-visibility-pill');
+
+      if (stage.type === 'main' && !state.questionVisible) {
+        gateWrap.innerHTML = `
+          <button
+            onclick="sendHostCmd('SHOW_QUESTION')"
+            class="btn-gold w-full py-3.5 rounded-xl font-display text-xl uppercase tracking-wider active:scale-95 transition shadow-lg flex items-center justify-center gap-2"
+          >
+            <span>📺</span> <span>Display Question &amp; Open Buzzers</span>
+          </button>
+        `;
+        if (visPill) {
+          visPill.textContent = 'Standby (Buzzers Locked)';
+          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
+      } else if (stage.type === 'main' && state.questionVisible) {
+        gateWrap.innerHTML = `
+          <div class="w-full py-2 px-3 rounded-xl bg-emerald-950/90 border border-emerald-400/60 text-emerald-200 text-xs font-extrabold uppercase tracking-wider text-center">
+            ✅ Question Live on TV — Team Buzzers Open
+          </div>
+        `;
+        if (visPill) {
+          visPill.textContent = 'Live on TV';
+          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        }
+      } else {
+        gateWrap.innerHTML = `
+          <div class="w-full py-2 px-3 rounded-xl bg-indigo-950/90 border border-indigo-400/60 text-indigo-200 text-xs font-extrabold uppercase tracking-wider text-center">
+            ⚡ Fast Money Mode (Buzzers Hidden)
+          </div>
+        `;
+      }
+
+      const buzzEl = document.getElementById('hr-buzz-display');
+      if (!state.questionVisible && stage.type === 'main') {
+        buzzEl.textContent = 'Tap "Display Question & Open Buzzers" above when ready.';
+      } else if (state.buzzedTeam) {
+        const tName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
+        buzzEl.innerHTML = `<span class="inline-block w-full text-center px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-display text-xl uppercase tracking-wider shadow">🚨 ${escapeHtml(tName)} BUZZED IN FIRST!</span>`;
+      } else {
+        buzzEl.textContent = stage.type === 'main' ? 'Buzzers open! Waiting for a team to buzz in...' : 'Fast Money active.';
+      }
+
       const mainPanel = document.getElementById('hr-main-panel');
       const fmPanel = document.getElementById('hr-fm-panel');
 
@@ -2131,80 +2157,127 @@
     }
 
     /* =========================================================================
-       8. TEAM CONTROLLER UI RENDERING & ACTIONS
+       8. TEAM CONTROLLER UI RENDERING & ZERO-DELAY BUZZER
        ========================================================================= */
     function renderTeamControllerUI() {
       const myName = myTeamNum === 1 ? state.team1Name : state.team2Name;
-      const myScore = myTeamNum === 1 ? state.team1Score : state.team2Score;
-      const otherScore = myTeamNum === 1 ? state.team2Score : state.team1Score;
 
-      document.getElementById('tc-team-name').textContent = myName;
-      document.getElementById('tc-team-score').textContent = myScore;
-      document.getElementById('tc-other-score').textContent = otherScore;
-      document.getElementById('tc-bank-pill').textContent = `Bank: ${state.roundBank}`;
-
-      const stage = GAME_STAGES[state.currentStageIndex];
-      document.getElementById('tc-round-label').textContent = stage.roundTitle;
-      document.getElementById('tc-question-text').textContent = stage.type === 'main' ? stage.question : '⚡ Fast Money Lightning Round!';
-
-      // Render live revealed answers on player phone
-      const revList = document.getElementById('tc-revealed-list');
-      if (stage.type === 'main') {
-        revList.innerHTML = stage.answers.map((ans, idx) => {
-          const isRev = state.revealedIndices.includes(idx);
-          return isRev
-            ? `<div class="flex items-center justify-between bg-blue-950/90 border border-amber-400/60 rounded-lg px-2.5 py-1 text-xs">
-                <span class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(ans.text)}</span>
-                <span class="font-display text-sm text-yellow-300 ml-2">${ans.points}</span>
-               </div>`
-            : `<div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-500">
-                <span>${idx + 1}. • • • • • •</span>
-                <span>—</span>
-               </div>`;
-        }).join('');
-      } else {
-        revList.innerHTML = '';
+      // Update editable team name pill only when not actively typing in it
+      const inlineNameInput = document.getElementById('tc-inline-name');
+      if (inlineNameInput && document.activeElement !== inlineNameInput) {
+        inlineNameInput.value = myName;
       }
 
+      const teamBadge = document.getElementById('tc-team-badge');
+      if (teamBadge) {
+        teamBadge.textContent = `Team ${myTeamNum}`;
+        teamBadge.className = myTeamNum === 1
+          ? 'text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-400/50 text-red-200 shrink-0'
+          : 'text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 shrink-0';
+      }
+
+      // Live Team 1 vs Team 2 scoreboard
+      document.getElementById('tc-sb-t1-name').textContent = state.team1Name;
+      document.getElementById('tc-sb-t1-score').textContent = state.team1Score;
+      document.getElementById('tc-sb-t2-name').textContent = state.team2Name;
+      document.getElementById('tc-sb-t2-score').textContent = state.team2Score;
+      document.getElementById('tc-bank-pill').textContent = state.roundBank;
+
+      const stage = GAME_STAGES[state.currentStageIndex];
+      document.getElementById('tc-round-label').textContent = stage.label.split(':')[0];
+
+      const gateBadge = document.getElementById('tc-gate-badge');
+      const qTextEl = document.getElementById('tc-question-text');
+      const revList = document.getElementById('tc-revealed-list');
+      const standbyCard = document.getElementById('tc-standby-card');
+      const standbyTitle = document.getElementById('tc-standby-title');
+      const standbyDesc = document.getElementById('tc-standby-desc');
+      const activeBuzzerWrap = document.getElementById('tc-active-buzzer-wrap');
+
+      // Gate buzzer strictly by questionVisible on main rounds
+      if (stage.type !== 'main' || !state.questionVisible) {
+        standbyCard.classList.remove('hidden');
+        activeBuzzerWrap.classList.add('hidden');
+        revList.innerHTML = '';
+
+        if (stage.type === 'fastmoney') {
+          gateBadge.textContent = 'Fast Money';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40';
+          qTextEl.textContent = '⚡ Fast Money Lightning Round!';
+          standbyTitle.textContent = 'Fast Money Round!';
+          standbyDesc.textContent = 'Watch the TV Board as players race the clock for 200+ points!';
+        } else {
+          gateBadge.textContent = 'Standby';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+          qTextEl.textContent = 'Waiting for host to display question...';
+          standbyTitle.textContent = 'Eyes on the TV!';
+          standbyDesc.textContent = 'Waiting for the host to display the next question...';
+        }
+        return;
+      }
+
+      // Question is visible! Show question, revealed cards, and giant buzzer
+      gateBadge.textContent = 'Live';
+      gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+      qTextEl.textContent = stage.question;
+
+      revList.innerHTML = stage.answers.map((ans, idx) => {
+        const isRev = state.revealedIndices.includes(idx);
+        return isRev
+          ? `<div class="flex items-center justify-between bg-blue-950/90 border border-amber-400/60 rounded-lg px-2.5 py-1 text-xs">
+              <span class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(ans.text)}</span>
+              <span class="font-display text-sm text-yellow-300 ml-2">${ans.points}</span>
+             </div>`
+          : `<div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-500">
+              <span>${idx + 1}. • • • • • •</span>
+              <span>—</span>
+             </div>`;
+      }).join('');
+
+      standbyCard.classList.add('hidden');
+      activeBuzzerWrap.classList.remove('hidden');
+
       const buzzBtn = document.getElementById('tc-buzz-btn');
+      const buzzIcon = document.getElementById('tc-buzz-icon');
       const buzzLabel = document.getElementById('tc-buzz-label');
       const buzzStatus = document.getElementById('tc-buzz-status');
 
       if (!state.buzzedTeam) {
         buzzBtn.disabled = false;
         buzzBtn.classList.remove('opacity-40', 'grayscale', 'giant-buzzer-won');
+        buzzIcon.textContent = '🚨';
         buzzLabel.textContent = 'BUZZ IN!';
-        buzzStatus.textContent = 'Ready to buzz!';
+        buzzStatus.textContent = 'Tap as fast as you can!';
+        buzzStatus.className = 'text-base font-extrabold text-amber-300 min-h-[24px] text-center';
       } else if (state.buzzedTeam === myTeamNum) {
         buzzBtn.disabled = true;
         buzzBtn.classList.remove('opacity-40', 'grayscale');
         buzzBtn.classList.add('giant-buzzer-won');
-        buzzLabel.textContent = 'YOU BUZZED FIRST!';
-        buzzStatus.textContent = '🎉 You buzzed in first! Say or submit your answer!';
+        buzzIcon.textContent = '🏆';
+        buzzLabel.textContent = 'YOU BUZZED IN FIRST!';
+        buzzStatus.textContent = 'Give your answer out loud!';
+        buzzStatus.className = 'text-lg font-extrabold text-emerald-300 min-h-[24px] text-center';
       } else {
         const otherName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
         buzzBtn.disabled = true;
         buzzBtn.classList.remove('giant-buzzer-won');
         buzzBtn.classList.add('opacity-40', 'grayscale');
+        buzzIcon.textContent = '🔒';
         buzzLabel.textContent = 'LOCKED';
         buzzStatus.textContent = `${otherName} buzzed in first!`;
+        buzzStatus.className = 'text-base font-extrabold text-slate-300 min-h-[24px] text-center';
       }
     }
 
-    function teamBuzzIn() {
-      sendClientAction({ type: 'BUZZ', team: myTeamNum });
-    }
+    function handleBuzzerPointerDown(e) {
+      if (e) e.preventDefault();
+      if (!state.questionVisible || state.buzzedTeam) return;
 
-    function submitTeamAnswer(e) {
-      e.preventDefault();
-      const input = document.getElementById('tc-answer-input');
-      const text = (input.value || '').trim();
-      if (!text) return;
-      sendClientAction({ type: 'SUBMIT_ANSWER', team: myTeamNum, text });
-      input.value = '';
-      const conf = document.getElementById('tc-sent-confirm');
-      conf.classList.remove('hidden');
-      setTimeout(() => conf.classList.add('hidden'), 2400);
+      // Optimistic local lock & haptic feedback for instant responsiveness
+      state.buzzedTeam = myTeamNum;
+      try { if (navigator.vibrate) navigator.vibrate([80, 40, 120]); } catch (err) {}
+      renderTeamControllerUI();
+      sendClientAction({ type: 'BUZZ', team: myTeamNum });
     }
 
     /* =========================================================================
@@ -2230,9 +2303,15 @@
         if (key === 'h') { e.preventDefault(); toggleHostKey(); return; }
         const stage = GAME_STAGES[state.currentStageIndex];
         if (stage.type === 'main') {
-          if (key >= '1' && key <= '6') {
+          if (e.code === 'Space' && !state.questionVisible) {
+            e.preventDefault();
+            displayQuestionAndOpenBuzzers();
+          } else if (key >= '1' && key <= '6') {
             const idx = parseInt(key, 10) - 1;
-            if (idx < stage.answers.length) flipCard(idx);
+            if (idx < stage.answers.length) {
+              if (!state.questionVisible) displayQuestionAndOpenBuzzers();
+              flipCard(idx);
+            }
           } else if (key === 'x') {
             triggerStrike();
           }
@@ -2271,46 +2350,45 @@
     function renderTVBuzzBanner() {
       const banner = document.getElementById('tv-buzz-banner');
       const buzzText = document.getElementById('tv-buzz-text');
-      const subHint = document.getElementById('tv-sub-hint');
 
-      if (!state.buzzedTeam && !state.latestSubmission) {
+      if (!state.buzzedTeam) {
         banner.classList.add('hidden');
         return;
       }
 
       banner.classList.remove('hidden');
-      if (state.buzzedTeam) {
-        const tName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
-        buzzText.textContent = `${tName} BUZZED IN!`;
-      } else if (state.latestSubmission) {
-        const subName = state.latestSubmission.team === 1 ? state.team1Name : state.team2Name;
-        buzzText.textContent = `${subName} SUBMITTED AN ANSWER!`;
-      }
-
-      if (state.latestSubmission) {
-        subHint.classList.remove('hidden');
-      } else {
-        subHint.classList.add('hidden');
-      }
+      const tName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
+      buzzText.textContent = `${tName} BUZZED IN!`;
     }
 
-    function resetBuzzerAndSubmission() {
+    function displayQuestionAndOpenBuzzers() {
+      const stage = GAME_STAGES[state.currentStageIndex];
+      if (!stage || stage.type !== 'main') return;
+      state.questionVisible = true;
       state.buzzedTeam = null;
-      state.latestSubmission = null;
+      playDing();
+      renderMainBoard(stage);
       renderTVBuzzBanner();
       broadcastState();
+    }
+
+    function resetBuzzersOnly() {
+      state.buzzedTeam = null;
+      renderTVBuzzBanner();
+      broadcastState();
+      showToast('Buzzers re-opened!');
     }
 
     function goToStage(index) {
       if (index < 0 || index >= GAME_STAGES.length) return;
       stopFmTimer();
       state.currentStageIndex = index;
+      state.questionVisible = false; // Put new question in Standby until displayed
       state.roundBank = 0;
-      state.strikes = 0;
+      state.strikes = 0;           // Automatically clear strikes on question/stage change
       state.revealedIndices = [];
       state.multiplier = 1;
       state.buzzedTeam = null;
-      state.latestSubmission = null;
       saveState();
       renderCurrentStage();
       renderTVBuzzBanner();
@@ -2340,7 +2418,18 @@
 
     function renderMainBoard(stage) {
       document.getElementById('round-badge').textContent = stage.label.split(':')[0];
-      document.getElementById('question-text').textContent = stage.question;
+
+      const standbyBox = document.getElementById('tv-question-standby');
+      const qTextEl = document.getElementById('question-text');
+      if (state.questionVisible) {
+        standbyBox.classList.add('hidden');
+        qTextEl.classList.remove('hidden');
+        qTextEl.textContent = stage.question;
+      } else {
+        standbyBox.classList.remove('hidden');
+        qTextEl.classList.add('hidden');
+        qTextEl.textContent = stage.question;
+      }
 
       [1, 2, 3].forEach((m) => {
         const btn = document.getElementById(`mult-${m}`);
@@ -2383,6 +2472,10 @@
     function flipCard(idx) {
       const stage = GAME_STAGES[state.currentStageIndex];
       if (!stage || stage.type !== 'main' || state.revealedIndices.includes(idx)) return;
+      if (!state.questionVisible) {
+        state.questionVisible = true;
+        renderMainBoard(stage);
+      }
       state.revealedIndices.push(idx);
       const cardEl = document.getElementById(`answer-card-${idx}`);
       if (cardEl) cardEl.classList.add('is-flipped');
@@ -2662,15 +2755,15 @@
     }
 
     function toggleMute() {
-      isMuted = !isMuted;
-      document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
-      document.getElementById('mute-label').textContent = isMuted ? 'Muted' : 'Sound On';
-    }
+    function renderQrCode() {
+      document.getElementById('tv-room-pill').textContent = roomCode;
+      document.getElementById('qr-room-code-text').textContent = roomCode;
 
-    function toggleFullscreen() {
+      const qrContainer = document.getElementById('qrcode-container');
+      qrContainer.innerHTML = '';
+      const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
       try {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
-        else document.exitFullscreen();
+        new QRCode(qrContainer, { text: joinUrl, width: 185, height: 185, colorDark: '#051f16', colorLight: '#ffffff' });
       } catch (e) {}
     }
 
@@ -2679,19 +2772,26 @@
 
     function confirmResetGame() {
       state.team1Score = 0; state.team2Score = 0; state.roundBank = 0;
-      state.strikes = 0; state.revealedIndices = []; state.fastMoneyData = {};
-      state.currentStageIndex = 0; state.buzzedTeam = null; state.latestSubmission = null;
+      state.strikes = 0; state.revealedIndices = []; state.currentStageIndex = 0;
+      state.questionVisible = false; state.fastMoneyData = {}; state.buzzedTeam = null;
       saveState(); syncTeamUI(); renderCurrentStage(); renderTVBuzzBanner(); closeResetModal(); broadcastState();
-      showToast('Game reset! 🎄');
+      showToast('Game reset to Round 1!');
     }
 
-    let toastTimeout = null;
     function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      if (toastTimeout) clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2800);
+      const toast = document.getElementById('toast');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function updateTeamNameFromController(newName) {
+      const cleaned = String(newName || '').trim();
+      if (!cleaned) return;
+      const payload = myTeamNum === 1 ? { t1: cleaned } : { t2: cleaned };
+      sendHostCmd('UPDATE_TEAMS', payload);
+      showToast(`Team name updated to ${cleaned}!`);
     }
 
     function escapeHtml(str) {
