@@ -626,6 +626,9 @@
         </div>
       </div>
 
+      <!-- Primary Action Button (Context-Aware Giant Strike / Steal Missed / Face-Off Miss) -->
+      <div id="hr-primary-strike-wrap"></div>
+
       <!-- Host Answer Key (Tap to Reveal on TV) -->
       <div class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3.5">
         <div class="flex items-center justify-between mb-1">
@@ -637,10 +640,8 @@
         <div id="hr-answer-buttons" class="flex flex-col gap-2"></div>
       </div>
 
-      <!-- Primary Action Button (Context-Aware Strike / Steal Miss) + Next Question -->
+      <!-- Award Pot & Next Question Controls -->
       <div class="grid grid-cols-2 gap-2">
-        <div id="hr-primary-strike-wrap" class="col-span-2"></div>
-
         <button onclick="sendHostCmd('AWARD_BANK', { team: 1 })" class="btn-crimson py-3 rounded-xl text-xs font-bold active:scale-95">
           🏆 Award Pot to <span id="hr-award-t1">Team 1</span>
         </button>
@@ -812,7 +813,7 @@
         Eyes on the TV! Waiting for host...
       </div>
 
-      <!-- LIVE STRIKES STRIP ON TEAM PHONES (Shown whenever a main question is displayed) -->
+      <!-- PERMANENT LIVE STRIKES STRIP ON TEAM PHONES (Visible whenever a main question is active) -->
       <div id="tc-strikes-bar" class="hidden mt-3 pt-2.5 border-t border-slate-800/90 flex items-center justify-between gap-2">
         <span class="text-[11px] font-extrabold uppercase tracking-wider text-red-300">Strikes:</span>
         <div class="flex items-center gap-2">
@@ -826,7 +827,7 @@
       <div id="tc-revealed-list" class="mt-2.5 grid grid-cols-1 gap-1.5"></div>
     </div>
 
-    <!-- DYNAMIC PHASE ZONE: Standby -> Face-Off Buzzer -> Playing / Steal / Round Over -->
+    <!-- DYNAMIC PHASE ZONE: Standby -> Face-Off Buzzer -> Play / Steal / Awarded -->
     <div class="flex-1 flex flex-col items-center justify-center my-1 min-h-[225px]">
       <!-- 1. Standby Waiting Screen -->
       <div id="tc-standby-card" class="w-full bg-slate-950/90 border-2 border-amber-400/40 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3">
@@ -852,12 +853,12 @@
         <div id="tc-buzz-status" class="text-base font-extrabold text-amber-300 min-h-[24px] text-center"></div>
       </div>
 
-      <!-- 3. Active Gameplay Turn Card (Playing / Get Ready to Steal / Steal / Round Over) -->
+      <!-- 3. Active Gameplay Turn Card (Play / Get Ready to Steal / Steal / Awarded) -->
       <div id="tc-turn-card" class="hidden w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 transition-all duration-300">
         <div id="tc-turn-icon" class="text-5xl">🎯</div>
         <div id="tc-turn-title" class="font-display text-2xl sm:text-3xl uppercase tracking-wider">YOUR TEAM IS PLAYING!</div>
         <p id="tc-turn-desc" class="text-sm leading-relaxed max-w-xs">
-          Work together and give your answers to the host!
+          Work together and call out answers to clear the board!
         </p>
         <div id="tc-turn-strikes-row" class="flex items-center justify-center gap-3 pt-1">
           <div id="tc-turn-s1" class="w-11 h-11 rounded-xl border-2 border-red-500/40 bg-slate-900/90 flex items-center justify-center font-display text-2xl text-red-500/25 transition">X</div>
@@ -1459,6 +1460,7 @@
     let roomCode = '';
     let hrFmTarget = 'p1';
     let lastClientPhaseKey = '';
+    let hostOptimisticUntil = 0;
 
     // Firebase SSE & Polling handles
     let tvActionsEventSource = null;
@@ -1497,7 +1499,7 @@
       team1Score: 0,
       team2Score: 0,
       currentStageIndex: 0,
-      roundPhase: 'standby',    // 'standby' | 'faceoff' | 'playing' | 'steal' | 'round_over'
+      roundPhase: 'faceoff',    // 'faceoff' | 'play' | 'steal' | 'awarded'
       questionVisible: false,
       roundBank: 0,
       multiplier: 1,
@@ -1509,8 +1511,8 @@
       buzzedTeam: null,         // 1 | 2 | null
       playingTeam: null,        // 1 | 2 | null
       stealingTeam: null,       // 1 | 2 | null
-      lastRoundWinner: null,    // 1 | 2 | null
-      lastAwardedPoints: 0
+      roundWinner: null,        // 1 | 2 | null
+      roundAwardedPoints: 0
     };
 
     let fmTimerInitial = 20;
@@ -1610,6 +1612,7 @@
       tvConnections = [];
       appRole = null;
       lastClientPhaseKey = '';
+      hostOptimisticUntil = 0;
 
       try {
         if (window.location.search) {
@@ -1653,7 +1656,7 @@
       getAudioCtx();
       loadState();
       roomCode = generateRoomCode();
-      state.roundPhase = 'standby';
+      state.roundPhase = 'faceoff';
       state.questionVisible = false;
       state.strikes = 0;
       state.roundBank = 0;
@@ -1661,8 +1664,8 @@
       state.buzzedTeam = null;
       state.playingTeam = null;
       state.stealingTeam = null;
-      state.lastRoundWinner = null;
-      state.lastAwardedPoints = 0;
+      state.roundWinner = null;
+      state.roundAwardedPoints = 0;
 
       showOnlyView('tv-board-wrapper');
       populateStageDropdown('stage-selector');
@@ -1800,7 +1803,7 @@
         team1Score: state.team1Score,
         team2Score: state.team2Score,
         currentStageIndex: state.currentStageIndex,
-        roundPhase: state.roundPhase || 'standby',
+        roundPhase: state.roundPhase || 'faceoff',
         questionVisible: Boolean(state.questionVisible),
         roundBank: state.roundBank,
         multiplier: state.multiplier,
@@ -1809,11 +1812,11 @@
         fastMoneyData: state.fastMoneyData,
         hideP1Answers: state.hideP1Answers,
         fmTimerSeconds: state.fmTimerSeconds,
-        buzzedTeam: state.buzzedTeam,
-        playingTeam: state.playingTeam,
-        stealingTeam: state.stealingTeam,
-        lastRoundWinner: state.lastRoundWinner,
-        lastAwardedPoints: state.lastAwardedPoints
+        buzzedTeam: state.buzzedTeam ?? null,
+        playingTeam: state.playingTeam ?? null,
+        stealingTeam: state.stealingTeam ?? null,
+        roundWinner: state.roundWinner ?? null,
+        roundAwardedPoints: state.roundAwardedPoints || 0
       };
 
       if (syncTransport === 'firebase' && firebaseDbUrl) {
@@ -1908,6 +1911,7 @@
           triggerStrike();
           break;
         case 'STEAL_MISS':
+        case 'STEAL_MISSED':
           triggerStealMiss();
           break;
         case 'CLEAR_STRIKES':
@@ -2087,20 +2091,34 @@
     }
 
     function applyClientState(remoteState) {
-      const derivedPhase = remoteState.roundPhase || (remoteState.questionVisible ? 'faceoff' : 'standby');
+      if (!remoteState || typeof remoteState !== 'object') return;
+      if (appRole === 'host' && Date.now() < hostOptimisticUntil) return;
+
+      // CRITICAL BUG FIX: Firebase strips null properties and empty arrays/objects.
+      // Explicitly reset all nullable fields so stale optimistic/previous state never sticks!
       state = {
         ...state,
-        ...remoteState,
-        roundPhase: derivedPhase,
+        team1Name: remoteState.team1Name || state.team1Name,
+        team2Name: remoteState.team2Name || state.team2Name,
+        team1Score: typeof remoteState.team1Score === 'number' ? remoteState.team1Score : 0,
+        team2Score: typeof remoteState.team2Score === 'number' ? remoteState.team2Score : 0,
+        currentStageIndex: typeof remoteState.currentStageIndex === 'number' ? remoteState.currentStageIndex : 0,
+        roundPhase: remoteState.roundPhase || 'faceoff',
         questionVisible: Boolean(remoteState.questionVisible),
+        roundBank: typeof remoteState.roundBank === 'number' ? remoteState.roundBank : 0,
+        multiplier: typeof remoteState.multiplier === 'number' ? remoteState.multiplier : 1,
+        strikes: typeof remoteState.strikes === 'number' ? remoteState.strikes : 0,
         revealedIndices: Array.isArray(remoteState.revealedIndices) ? remoteState.revealedIndices : [],
         fastMoneyData: remoteState.fastMoneyData || {},
-        buzzedTeam: remoteState.buzzedTeam || null,
-        playingTeam: remoteState.playingTeam || null,
-        stealingTeam: remoteState.stealingTeam || null,
-        lastRoundWinner: remoteState.lastRoundWinner || null,
-        lastAwardedPoints: remoteState.lastAwardedPoints || 0
+        hideP1Answers: Boolean(remoteState.hideP1Answers),
+        fmTimerSeconds: typeof remoteState.fmTimerSeconds === 'number' ? remoteState.fmTimerSeconds : 20,
+        buzzedTeam: remoteState.buzzedTeam ?? null,
+        playingTeam: remoteState.playingTeam ?? null,
+        stealingTeam: remoteState.stealingTeam ?? null,
+        roundWinner: remoteState.roundWinner ?? null,
+        roundAwardedPoints: typeof remoteState.roundAwardedPoints === 'number' ? remoteState.roundAwardedPoints : 0
       };
+
       setClientStatus(`Connected • Room ${roomCode}`, true);
       if (appRole === 'host') renderHostRemoteUI();
       if (appRole === 'team') renderTeamControllerUI();
@@ -2175,6 +2193,7 @@
     }
 
     function reconnectClient() {
+      hostOptimisticUntil = 0;
       showToast('Syncing with TV...');
       initClientTransport();
     }
@@ -2188,12 +2207,139 @@
       if (txt) txt.textContent = text;
     }
 
+    function applyOptimisticHostCmd(cmd, payload = {}) {
+      const stage = GAME_STAGES[state.currentStageIndex];
+      let applied = false;
+
+      if (cmd === 'SHOW_QUESTION') {
+        state.questionVisible = true;
+        state.roundPhase = 'faceoff';
+        state.buzzedTeam = null;
+        state.playingTeam = null;
+        state.stealingTeam = null;
+        state.strikes = 0;
+        applied = true;
+      } else if (cmd === 'SET_PLAYING_TEAM' && (payload.team === 1 || payload.team === 2)) {
+        state.questionVisible = true;
+        state.roundPhase = 'play';
+        state.playingTeam = payload.team;
+        state.buzzedTeam = null;
+        state.stealingTeam = null;
+        state.strikes = 0;
+        applied = true;
+      } else if (cmd === 'RESET_BUZZERS' || cmd === 'RESET_FACEOFF') {
+        state.roundPhase = 'faceoff';
+        state.buzzedTeam = null;
+        state.playingTeam = null;
+        state.stealingTeam = null;
+        state.strikes = 0;
+        applied = true;
+      } else if (cmd === 'STRIKE') {
+        if (state.roundPhase === 'play') {
+          state.strikes = Math.min(3, (state.strikes || 0) + 1);
+          if (state.strikes >= 3 && state.playingTeam) {
+            state.roundPhase = 'steal';
+            state.stealingTeam = state.playingTeam === 1 ? 2 : 1;
+          }
+          applied = true;
+        }
+      } else if (cmd === 'STEAL_MISSED' || cmd === 'STEAL_MISS') {
+        if (state.playingTeam) {
+          const pts = state.roundBank || 0;
+          if (state.playingTeam === 1) state.team1Score += pts;
+          else state.team2Score += pts;
+          state.roundBank = 0;
+          state.roundWinner = state.playingTeam;
+          state.roundAwardedPoints = pts;
+          state.roundPhase = 'awarded';
+          applied = true;
+        }
+      } else if (cmd === 'REVEAL_ANSWER' && stage && stage.type === 'main' && typeof payload.idx === 'number') {
+        if (!state.questionVisible) state.questionVisible = true;
+        if (!state.revealedIndices.includes(payload.idx)) {
+          state.revealedIndices = [...state.revealedIndices, payload.idx];
+          if (state.roundPhase !== 'awarded') {
+            state.roundBank += (stage.answers[payload.idx]?.points || 0) * (state.multiplier || 1);
+          }
+          if (state.roundPhase === 'steal' && state.stealingTeam) {
+            const pts = state.roundBank || 0;
+            if (state.stealingTeam === 1) state.team1Score += pts;
+            else state.team2Score += pts;
+            state.roundBank = 0;
+            state.roundWinner = state.stealingTeam;
+            state.roundAwardedPoints = pts;
+            state.roundPhase = 'awarded';
+          } else if (state.roundPhase === 'play' && state.playingTeam && state.revealedIndices.length >= stage.answers.length) {
+            const pts = state.roundBank || 0;
+            if (state.playingTeam === 1) state.team1Score += pts;
+            else state.team2Score += pts;
+            state.roundBank = 0;
+            state.roundWinner = state.playingTeam;
+            state.roundAwardedPoints = pts;
+            state.roundPhase = 'awarded';
+          }
+          applied = true;
+        }
+      } else if (cmd === 'CLEAR_STRIKES') {
+        state.strikes = 0;
+        if (state.roundPhase === 'steal' && state.playingTeam) {
+          state.roundPhase = 'play';
+          state.stealingTeam = null;
+        }
+        applied = true;
+      } else if (cmd === 'SET_MULTIPLIER') {
+        state.multiplier = payload.mult || 1;
+        if (stage && stage.type === 'main' && state.roundPhase !== 'awarded') {
+          state.roundBank = state.revealedIndices.reduce((sum, idx) => sum + (stage.answers[idx]?.points || 0) * state.multiplier, 0);
+        }
+        applied = true;
+      } else if (cmd === 'AWARD_BANK' && (payload.team === 1 || payload.team === 2)) {
+        const pts = state.roundBank || 0;
+        if (pts > 0) {
+          if (payload.team === 1) state.team1Score += pts;
+          else state.team2Score += pts;
+          state.roundBank = 0;
+          state.roundWinner = payload.team;
+          state.roundAwardedPoints = pts;
+          state.roundPhase = 'awarded';
+          applied = true;
+        }
+      } else if (cmd === 'NAV_STAGE' || cmd === 'SET_STAGE') {
+        const nextIdx = cmd === 'NAV_STAGE'
+          ? state.currentStageIndex + (payload.delta || 1)
+          : payload.index;
+        if (nextIdx >= 0 && nextIdx < GAME_STAGES.length) {
+          state.currentStageIndex = nextIdx;
+          state.roundPhase = 'faceoff';
+          state.questionVisible = false;
+          state.roundBank = 0;
+          state.strikes = 0;
+          state.revealedIndices = [];
+          state.multiplier = 1;
+          state.buzzedTeam = null;
+          state.playingTeam = null;
+          state.stealingTeam = null;
+          state.roundWinner = null;
+          state.roundAwardedPoints = 0;
+          applied = true;
+        }
+      }
+
+      if (applied) {
+        hostOptimisticUntil = Date.now() + 950;
+        renderHostRemoteUI();
+      }
+    }
+
     function sendHostCmd(cmd, payload = {}) {
+      if (appRole === 'host') {
+        applyOptimisticHostCmd(cmd, payload);
+      }
       sendClientAction({ type: 'HOST_CMD', cmd, payload });
     }
 
     /* =========================================================================
-7. HOST REMOTE UI RENDERING (PHASE-GUIDED PASS/PLAY, STEAL & FAST MONEY)
+7. HOST REMOTE UI RENDERING (PHASE-FIRST BRANCHING)
        ========================================================================= */
     let hostResetConfirmPending = false;
     let hostResetTimer = null;
@@ -2254,13 +2400,11 @@
       if (sc1) sc1.className = `bg-red-950/80 border-2 ${activeTeam === 1 ? 'border-amber-400 shadow-[0_0_12px_rgba(250,204,21,0.4)]' : 'border-red-500/50'} rounded-xl p-2 transition`;
       if (sc2) sc2.className = `bg-emerald-950/80 border-2 ${activeTeam === 2 ? 'border-amber-400 shadow-[0_0_12px_rgba(250,204,21,0.4)]' : 'border-emerald-500/50'} rounded-xl p-2 transition`;
 
-      // Sync team edit inputs when not actively focused
       const editT1 = document.getElementById('hr-edit-t1');
       const editT2 = document.getElementById('hr-edit-t2');
       if (editT1 && document.activeElement !== editT1) editT1.value = state.team1Name;
       if (editT2 && document.activeElement !== editT2) editT2.value = state.team2Name;
 
-      // Highlight active point multiplier on Host Remote
       [1, 2, 3].forEach((m) => {
         const mBtn = document.getElementById(`hr-mult-${m}`);
         if (!mBtn) return;
@@ -2283,12 +2427,13 @@
       const stealName = state.stealingTeam === 1 ? t1Safe : (state.stealingTeam === 2 ? t2Safe : '');
       const buzzName = state.buzzedTeam === 1 ? t1Safe : (state.buzzedTeam === 2 ? t2Safe : '');
 
+      // Branch strictly on stage type & state.roundPhase FIRST!
       if (stage.type !== 'main') {
         phaseBadge.textContent = 'Fast Money';
         phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40';
         turnSummary.textContent = 'Lightning Round';
         phaseBody.innerHTML = `<div class="text-xs text-slate-300">Control the Fast Money clock and player answers below.</div>`;
-      } else if (state.roundPhase === 'standby' || !state.questionVisible) {
+      } else if (!state.questionVisible) {
         phaseBadge.textContent = 'Step 1 • Standby';
         phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
         turnSummary.textContent = 'Buzzers Locked';
@@ -2305,21 +2450,103 @@
           visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
         }
         if (ansInstr) ansInstr.textContent = 'Tap Answer to Reveal on TV:';
+        if (strikeWrap) strikeWrap.innerHTML = '';
+      } else if (state.roundPhase === 'awarded') {
+        const winName = state.roundWinner === 1 ? t1Safe : (state.roundWinner === 2 ? t2Safe : 'Winner');
+        phaseBadge.textContent = 'Round Complete';
+        phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        turnSummary.textContent = 'Points Awarded';
+        phaseBody.innerHTML = `
+          <div class="px-3 py-2.5 rounded-xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 font-display text-xl uppercase tracking-wider text-center">
+            🏆 ${winName} Won +${state.roundAwardedPoints} pts!
+          </div>
+          <div class="text-xs text-slate-300 text-center">
+            Reveal any leftover answers for fun, then tap <strong>Next Question</strong> below.
+          </div>
+        `;
+        if (visPill) {
+          visPill.textContent = 'Round Over';
+          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-700 text-slate-200';
+        }
+        if (ansInstr) ansInstr.textContent = 'Reveal Remaining Answers (No Extra Points):';
         if (strikeWrap) {
           strikeWrap.innerHTML = `
-            <button onclick="sendHostCmd('STRIKE')" class="w-full btn-crimson py-3.5 rounded-2xl font-display text-xl uppercase tracking-wider active:scale-95 transition opacity-60">
-              ❌ STRIKE (X) — ${state.strikes} / 3
+            <button onclick="sendHostCmd('REVEAL_ALL')" class="w-full py-3 rounded-2xl bg-blue-900 hover:bg-blue-800 border border-blue-400/60 text-blue-100 font-display text-lg uppercase tracking-wider active:scale-95 transition">
+              👀 Reveal All Leftover Answers
             </button>
           `;
         }
-      } else if (state.roundPhase === 'faceoff') {
+      } else if (state.roundPhase === 'steal') {
+        phaseBadge.textContent = 'Step 4 • Steal Attempt!';
+        phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/25 text-red-200 border border-red-400/60 animate-pulse';
+        turnSummary.textContent = '3 Strikes • 1 Guess';
+        phaseBody.innerHTML = `
+          <div class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-display text-xl uppercase tracking-wider text-center shadow-lg">
+            ⚡ ${stealName} — 1 Guess to Steal!
+          </div>
+          <div class="text-xs text-amber-200 font-semibold text-center leading-snug">
+            If ${stealName} guesses a remaining answer, tap it below to steal <strong>${state.roundBank} pts</strong>! If wrong, tap <strong>Steal Missed</strong> below.
+          </div>
+        `;
+        if (visPill) {
+          visPill.textContent = 'Steal!';
+          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-400/40';
+        }
+        if (ansInstr) ansInstr.textContent = `Tap Matching Answer to STEAL (${state.roundBank} pts):`;
+        if (strikeWrap) {
+          strikeWrap.innerHTML = `
+            <button onclick="sendHostCmd('STEAL_MISSED')" class="w-full btn-crimson py-4 rounded-2xl font-display text-xl uppercase tracking-wider active:scale-95 transition shadow-lg">
+              ❌ STEAL MISSED! (1 More X → Points to ${playName})
+            </button>
+          `;
+        }
+      } else if (state.roundPhase === 'play') {
+        const otherSafe = state.playingTeam === 1 ? t2Safe : t1Safe;
+        phaseBadge.textContent = 'Step 3 • Main Play';
+        phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        turnSummary.textContent = `Strikes: ${state.strikes} / 3`;
+
+        const stealWarning = state.strikes === 2
+          ? `<div class="text-xs font-extrabold text-amber-300 text-center bg-amber-950/80 border border-amber-400/50 rounded-xl py-1.5 px-2">⚠️ 2 Strikes! Next strike passes to ${otherSafe} to STEAL!</div>`
+          : `<div class="text-xs text-slate-300 text-center">Reveal ${playName}'s matching answers below, or give a Strike!</div>`;
+
+        phaseBody.innerHTML = `
+          <div class="px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 font-display text-xl uppercase tracking-wider text-center">
+            🎯 ${playName} is Playing
+          </div>
+          ${stealWarning}
+        `;
+        if (visPill) {
+          visPill.textContent = 'Playing';
+          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
+        }
+        if (ansInstr) ansInstr.textContent = `Tap Answer to Reveal for ${playName}:`;
+        if (strikeWrap) {
+          strikeWrap.innerHTML = `
+            <div class="flex flex-col gap-2">
+              <button onclick="sendHostCmd('STRIKE')" class="w-full btn-crimson py-4 rounded-2xl font-display text-2xl uppercase tracking-wider active:scale-95 transition shadow-lg">
+                ❌ STRIKE (X) — ${state.strikes} / 3 ${state.strikes === 2 ? '(3rd Passes to Steal!)' : ''}
+              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="sendHostCmd('SET_PLAYING_TEAM', { team: ${state.playingTeam === 1 ? 2 : 1} })" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold active:scale-95">
+                  🔄 Switch to ${otherSafe}
+                </button>
+                <button onclick="sendHostCmd('CLEAR_STRIKES')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold active:scale-95">
+                  Clear Strikes (0/3)
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        // Default: state.roundPhase === 'faceoff'
         phaseBadge.textContent = 'Step 2 • Face-Off & Pass/Play';
         phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40';
         turnSummary.textContent = state.buzzedTeam ? `${buzzName} buzzed 1st` : 'Buzzers Open';
 
         const buzzBanner = state.buzzedTeam
           ? `<div class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-display text-lg uppercase tracking-wider text-center shadow">🚨 ${buzzName} BUZZED IN FIRST!</div>`
-          : `<div class="text-xs text-emerald-300 font-semibold text-center py-1">Buzzers live! Wait for buzz-in, then check both teams' face-off answers.</div>`;
+          : `<div class="text-xs text-emerald-300 font-semibold text-center py-1">Buzzers live! Wait for buzz-in, then reveal both teams' face-off answers.</div>`;
 
         phaseBody.innerHTML = `
           ${buzzBanner}
@@ -2328,12 +2555,12 @@
               ❌ Face-Off Miss (No Strike)
             </button>
             <button onclick="sendHostCmd('RESET_BUZZERS')" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 text-xs font-bold active:scale-95">
-              🔄 Reset Buzzers
+              🔄 Re-Open Buzzers
             </button>
           </div>
           <div class="pt-2 border-t border-slate-800">
             <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-300 mb-1.5 text-center">
-              Step 3 • Assign Playing Team (Pass or Play):
+              Assign Playing Team (Pass or Play):
             </div>
             <div class="grid grid-cols-2 gap-2">
               <button onclick="sendHostCmd('SET_PLAYING_TEAM', { team: 1 })" class="btn-crimson py-3 rounded-xl font-display text-base uppercase tracking-wider active:scale-95 shadow">
@@ -2354,83 +2581,6 @@
           strikeWrap.innerHTML = `
             <button onclick="sendHostCmd('FACEOFF_MISS')" class="w-full btn-crimson py-3.5 rounded-2xl font-display text-xl uppercase tracking-wider active:scale-95 transition">
               ❌ FACE-OFF MISS (Flash X • No Strike)
-            </button>
-          `;
-        }
-      } else if (state.roundPhase === 'playing') {
-        const otherSafe = state.playingTeam === 1 ? t2Safe : t1Safe;
-        phaseBadge.textContent = 'Step 4 • Team Playing';
-        phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-        turnSummary.textContent = `Strikes: ${state.strikes} / 3`;
-
-        const stealWarning = state.strikes === 2
-          ? `<div class="text-xs font-extrabold text-amber-300 text-center bg-amber-950/80 border border-amber-400/50 rounded-xl py-1.5 px-2">⚠️ 2 Strikes! Next strike passes to ${otherSafe} to STEAL!</div>`
-          : `<div class="text-xs text-slate-300 text-center">Reveal ${playName}'s matching answers, or give a Strike below.</div>`;
-
-        phaseBody.innerHTML = `
-          <div class="px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400/70 text-emerald-200 font-display text-xl uppercase tracking-wider text-center">
-            🎯 ${playName} IS PLAYING
-          </div>
-          ${stealWarning}
-        `;
-        if (visPill) {
-          visPill.textContent = 'Playing';
-          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-        }
-        if (ansInstr) ansInstr.textContent = `Tap Answer to Reveal for ${playName}:`;
-        if (strikeWrap) {
-          strikeWrap.innerHTML = `
-            <button onclick="sendHostCmd('STRIKE')" class="w-full btn-crimson py-4 rounded-2xl font-display text-2xl uppercase tracking-wider active:scale-95 transition shadow-lg">
-              ❌ STRIKE (X) — ${state.strikes} / 3 ${state.strikes === 2 ? '(3rd Passes to Steal!)' : ''}
-            </button>
-          `;
-        }
-      } else if (state.roundPhase === 'steal') {
-        phaseBadge.textContent = 'Step 5 • Steal Attempt!';
-        phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-red-500/25 text-red-200 border border-red-400/60 animate-pulse';
-        turnSummary.textContent = '3 Strikes • 1 Guess';
-        phaseBody.innerHTML = `
-          <div class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-display text-xl uppercase tracking-wider text-center shadow-lg">
-            ⚡ ${stealName}'S TURN TO STEAL!
-          </div>
-          <div class="text-xs text-amber-200 font-semibold text-center leading-snug">
-            If ${stealName} guesses a remaining answer, tap it below to steal <strong>${state.roundBank} pts</strong>! If wrong, tap <strong>Steal Missed</strong> to give 1 more X and award points to ${playName}.
-          </div>
-        `;
-        if (visPill) {
-          visPill.textContent = 'Steal!';
-          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 border border-red-400/40';
-        }
-        if (ansInstr) ansInstr.textContent = `Tap Matching Answer to STEAL (${state.roundBank} pts):`;
-        if (strikeWrap) {
-          strikeWrap.innerHTML = `
-            <button onclick="sendHostCmd('STEAL_MISS')" class="w-full btn-crimson py-4 rounded-2xl font-display text-xl uppercase tracking-wider active:scale-95 transition shadow-lg">
-              ❌ STEAL MISSED (1 More X → Points to ${playName})
-            </button>
-          `;
-        }
-      } else if (state.roundPhase === 'round_over') {
-        const winName = state.lastRoundWinner === 1 ? t1Safe : (state.lastRoundWinner === 2 ? t2Safe : 'Winner');
-        phaseBadge.textContent = 'Round Complete';
-        phaseBadge.className = 'text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
-        turnSummary.textContent = 'Points Awarded';
-        phaseBody.innerHTML = `
-          <div class="px-3 py-2.5 rounded-xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 font-display text-xl uppercase tracking-wider text-center">
-            🏆 ${winName} WON THE ROUND! ${state.lastAwardedPoints ? `(+${state.lastAwardedPoints} pts)` : ''}
-          </div>
-          <div class="text-xs text-slate-300 text-center">
-            Reveal any leftover answers for fun, then tap <strong>Next Question</strong> below.
-          </div>
-        `;
-        if (visPill) {
-          visPill.textContent = 'Round Over';
-          visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-700 text-slate-200';
-        }
-        if (ansInstr) ansInstr.textContent = 'Reveal Remaining Answers (No Extra Points):';
-        if (strikeWrap) {
-          strikeWrap.innerHTML = `
-            <button onclick="sendHostCmd('REVEAL_ALL')" class="w-full py-3 rounded-2xl bg-blue-900 hover:bg-blue-800 border border-blue-400/60 text-blue-100 font-display text-lg uppercase tracking-wider active:scale-95 transition">
-              👀 Reveal All Leftover Answers
             </button>
           `;
         }
@@ -2577,7 +2727,7 @@
     }
 
     /* =========================================================================
-8. TEAM CONTROLLER UI RENDERING (LIVE TURN STATES, STRIKES & BUZZER)
+8. TEAM CONTROLLER UI RENDERING (PHASE-FIRST BRANCHING, STRIKES & BUZZER)
        ========================================================================= */
     function renderTeamControllerUI() {
       const myName = myTeamNum === 1 ? state.team1Name : state.team2Name;
@@ -2629,9 +2779,9 @@
           if (navigator.vibrate) {
             if (state.roundPhase === 'steal' && state.stealingTeam === myTeamNum) {
               navigator.vibrate([120, 60, 120, 60, 200]);
-            } else if (state.roundPhase === 'playing' && state.playingTeam !== myTeamNum && state.strikes === 2) {
+            } else if (state.roundPhase === 'play' && state.playingTeam !== myTeamNum && state.strikes === 2) {
               navigator.vibrate([90, 50, 90]);
-            } else if (state.roundPhase === 'playing' && state.playingTeam === myTeamNum && state.strikes === 0) {
+            } else if (state.roundPhase === 'play' && state.playingTeam === myTeamNum && state.strikes === 0) {
               navigator.vibrate([100, 50, 100]);
             }
           }
@@ -2639,7 +2789,7 @@
       }
 
       // 1. Standby or Fast Money
-      if (stage.type !== 'main' || !state.questionVisible || state.roundPhase === 'standby') {
+      if (stage.type !== 'main' || !state.questionVisible) {
         standbyCard.classList.remove('hidden');
         activeBuzzerWrap.classList.add('hidden');
         turnCard.classList.add('hidden');
@@ -2662,7 +2812,7 @@
         return;
       }
 
-      // Active Main Question: Always show question, live 3-Strike strip, and revealed answers
+      // Active Main Question: Always show question, permanent 3-Strike strip, and revealed answers
       qTextEl.textContent = stage.question;
 
       if (strikesBar) {
@@ -2692,114 +2842,25 @@
 
       standbyCard.classList.add('hidden');
 
-      // 2. Face-Off Phase (Giant Buzzer)
-      if (state.roundPhase === 'faceoff') {
-        activeBuzzerWrap.classList.remove('hidden');
-        turnCard.classList.add('hidden');
-        gateBadge.textContent = 'Face-Off';
-        gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40';
+      // Branch strictly on state.roundPhase FIRST: 'awarded' -> 'steal' -> 'play' -> 'faceoff'
+      if (state.roundPhase === 'awarded') {
+        activeBuzzerWrap.classList.add('hidden');
+        turnCard.classList.remove('hidden');
 
-        const buzzBtn = document.getElementById('tc-buzz-btn');
-        const buzzIcon = document.getElementById('tc-buzz-icon');
-        const buzzLabel = document.getElementById('tc-buzz-label');
-        const buzzStatus = document.getElementById('tc-buzz-status');
+        const turnIcon = document.getElementById('tc-turn-icon');
+        const turnTitle = document.getElementById('tc-turn-title');
+        const turnDesc = document.getElementById('tc-turn-desc');
 
-        if (!state.buzzedTeam) {
-          buzzBtn.disabled = false;
-          buzzBtn.classList.remove('opacity-40', 'grayscale', 'giant-buzzer-won');
-          buzzIcon.textContent = '🚨';
-          buzzLabel.textContent = 'BUZZ IN!';
-          buzzStatus.textContent = 'Tap as fast as you can!';
-          buzzStatus.className = 'text-base font-extrabold text-amber-300 min-h-[24px] text-center';
-        } else if (state.buzzedTeam === myTeamNum) {
-          buzzBtn.disabled = true;
-          buzzBtn.classList.remove('opacity-40', 'grayscale');
-          buzzBtn.classList.add('giant-buzzer-won');
-          buzzIcon.textContent = '🏆';
-          buzzLabel.textContent = 'YOU BUZZED IN FIRST!';
-          buzzStatus.textContent = 'Tell the host your answer!';
-          buzzStatus.className = 'text-lg font-extrabold text-emerald-300 min-h-[24px] text-center';
-        } else {
-          const otherName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
-          buzzBtn.disabled = true;
-          buzzBtn.classList.remove('giant-buzzer-won');
-          buzzBtn.classList.add('opacity-40', 'grayscale');
-          buzzIcon.textContent = '🔒';
-          buzzLabel.textContent = 'LOCKED';
-          buzzStatus.textContent = `${otherName} buzzed in first! Wait for your turn in the face-off!`;
-          buzzStatus.className = 'text-sm font-extrabold text-slate-300 min-h-[24px] text-center';
+        for (let i = 1; i <= 3; i++) {
+          const sBox = document.getElementById(`tc-turn-s${i}`);
+          if (!sBox) continue;
+          sBox.className = i <= state.strikes
+            ? 'w-11 h-11 rounded-xl border-2 border-yellow-300 bg-red-600 flex items-center justify-center font-display text-2xl text-white shadow-[0_0_16px_rgba(239,68,68,0.9)] transition'
+            : 'w-11 h-11 rounded-xl border-2 border-red-500/40 bg-slate-900/90 flex items-center justify-center font-display text-2xl text-red-500/25 transition';
         }
-        return;
-      }
 
-      // 3. Playing / Steal / Round Over Phases (Live Turn Status Card + Big Strike Boxes)
-      activeBuzzerWrap.classList.add('hidden');
-      turnCard.classList.remove('hidden');
-
-      const turnIcon = document.getElementById('tc-turn-icon');
-      const turnTitle = document.getElementById('tc-turn-title');
-      const turnDesc = document.getElementById('tc-turn-desc');
-
-      for (let i = 1; i <= 3; i++) {
-        const sBox = document.getElementById(`tc-turn-s${i}`);
-        if (!sBox) continue;
-        sBox.className = i <= state.strikes
-          ? 'w-11 h-11 rounded-xl border-2 border-yellow-300 bg-red-600 flex items-center justify-center font-display text-2xl text-white shadow-[0_0_16px_rgba(239,68,68,0.9)] transition'
-          : 'w-11 h-11 rounded-xl border-2 border-red-500/40 bg-slate-900/90 flex items-center justify-center font-display text-2xl text-red-500/25 transition';
-      }
-
-      const playTeamName = state.playingTeam === 1 ? state.team1Name : state.team2Name;
-      const stealTeamName = state.stealingTeam === 1 ? state.team1Name : state.team2Name;
-
-      if (state.roundPhase === 'playing') {
-        if (state.playingTeam === myTeamNum) {
-          gateBadge.textContent = 'Your Turn!';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/50';
-          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-emerald-950/90 border-emerald-400 text-white';
-          turnIcon.textContent = '🎯';
-          turnTitle.textContent = 'YOUR TEAM IS PLAYING!';
-          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-emerald-300';
-          turnDesc.textContent = state.strikes === 2
-            ? 'Careful — 2 strikes! One more miss passes the board to steal!'
-            : 'Work together and tell your answers to the host!';
-        } else if (state.strikes === 2) {
-          gateBadge.textContent = '2 Strikes!';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-200 border border-amber-400 animate-pulse';
-          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-amber-950/95 border-amber-400 text-white';
-          turnIcon.textContent = '🚨';
-          turnTitle.textContent = 'GET READY TO STEAL!';
-          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-yellow-300 animate-pulse';
-          turnDesc.textContent = `${playTeamName} has 2 strikes! Huddle up quietly and pick ONE answer right now!`;
-        } else {
-          gateBadge.textContent = 'Watch Board';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
-          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-slate-950/90 border-slate-700 text-white';
-          turnIcon.textContent = '🤫';
-          turnTitle.textContent = `${playTeamName.toUpperCase()} IS PLAYING`;
-          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-amber-300';
-          turnDesc.textContent = 'Watch for 3 strikes — huddle quietly in case you get a chance to steal!';
-        }
-      } else if (state.roundPhase === 'steal') {
-        if (state.stealingTeam === myTeamNum) {
-          gateBadge.textContent = 'Steal!';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 animate-pulse';
-          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-4 bg-gradient-to-b from-amber-950 to-slate-950 border-yellow-400 text-white';
-          turnIcon.textContent = '⚡';
-          turnTitle.textContent = 'YOUR TURN TO STEAL! (1 GUESS)';
-          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-yellow-300';
-          turnDesc.textContent = `${playTeamName} struck out! Give ONE answer to steal ${state.roundBank} points!`;
-        } else {
-          gateBadge.textContent = '3 Strikes!';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-600 text-white';
-          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-red-950/90 border-red-400 text-white';
-          turnIcon.textContent = '😬';
-          turnTitle.textContent = `3 STRIKES! ${stealTeamName.toUpperCase()} STEALING`;
-          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-red-200';
-          turnDesc.textContent = `${stealTeamName} gets 1 guess to steal the ${state.roundBank}-point pot!`;
-        }
-      } else if (state.roundPhase === 'round_over') {
-        const didWeWin = state.lastRoundWinner === myTeamNum;
-        const winTeamName = state.lastRoundWinner === 1 ? state.team1Name : (state.lastRoundWinner === 2 ? state.team2Name : '');
+        const didWeWin = state.roundWinner === myTeamNum;
+        const winTeamName = state.roundWinner === 1 ? state.team1Name : (state.roundWinner === 2 ? state.team2Name : 'Winner');
         gateBadge.textContent = 'Round Over';
         gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
         turnCard.className = `w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 ${
@@ -2807,10 +2868,135 @@
         }`;
         turnIcon.textContent = didWeWin ? '🏆' : '👏';
         turnTitle.textContent = didWeWin
-          ? `YOU WON THE ROUND!${state.lastAwardedPoints ? ` (+${state.lastAwardedPoints})` : ''}`
-          : `${winTeamName ? winTeamName.toUpperCase() : 'OTHER TEAM'} WON THE ROUND!`;
+          ? `🏆 ${winTeamName.toUpperCase()} WON THE ROUND!${state.roundAwardedPoints ? ` (+${state.roundAwardedPoints} PTS)` : ''}`
+          : `${winTeamName} won the round${state.roundAwardedPoints ? ` (+${state.roundAwardedPoints} pts)` : ''}`;
         turnTitle.className = `font-display text-2xl sm:text-3xl uppercase tracking-wider ${didWeWin ? 'text-yellow-300' : 'text-slate-200'}`;
         turnDesc.textContent = 'Get ready for the next question!';
+        return;
+      }
+
+      if (state.roundPhase === 'steal') {
+        activeBuzzerWrap.classList.add('hidden');
+        turnCard.classList.remove('hidden');
+
+        const turnIcon = document.getElementById('tc-turn-icon');
+        const turnTitle = document.getElementById('tc-turn-title');
+        const turnDesc = document.getElementById('tc-turn-desc');
+
+        for (let i = 1; i <= 3; i++) {
+          const sBox = document.getElementById(`tc-turn-s${i}`);
+          if (!sBox) continue;
+          sBox.className = i <= state.strikes
+            ? 'w-11 h-11 rounded-xl border-2 border-yellow-300 bg-red-600 flex items-center justify-center font-display text-2xl text-white shadow-[0_0_16px_rgba(239,68,68,0.9)] transition'
+            : 'w-11 h-11 rounded-xl border-2 border-red-500/40 bg-slate-900/90 flex items-center justify-center font-display text-2xl text-red-500/25 transition';
+        }
+
+        const playTeamName = state.playingTeam === 1 ? state.team1Name : state.team2Name;
+        const stealTeamName = state.stealingTeam === 1 ? state.team1Name : state.team2Name;
+
+        if (state.stealingTeam === myTeamNum) {
+          gateBadge.textContent = 'Steal!';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 animate-pulse';
+          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-4 bg-gradient-to-b from-amber-950 to-slate-950 border-yellow-400 text-white';
+          turnIcon.textContent = '⚡';
+          turnTitle.textContent = '⚡ YOUR TURN TO STEAL! (1 GUESS)';
+          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-yellow-300';
+          turnDesc.textContent = `${playTeamName} struck out! Give ONE answer to steal ${state.roundBank} points!`;
+        } else {
+          gateBadge.textContent = '3 Strikes!';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-600 text-white';
+          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-red-950/90 border-red-400 text-white';
+          turnIcon.textContent = '😬';
+          turnTitle.textContent = `😬 ${stealTeamName.toUpperCase()} IS TRYING TO STEAL!`;
+          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-red-200';
+          turnDesc.textContent = `${stealTeamName} gets 1 guess to steal the ${state.roundBank}-point pot!`;
+        }
+        return;
+      }
+
+      if (state.roundPhase === 'play') {
+        activeBuzzerWrap.classList.add('hidden');
+        turnCard.classList.remove('hidden');
+
+        const turnIcon = document.getElementById('tc-turn-icon');
+        const turnTitle = document.getElementById('tc-turn-title');
+        const turnDesc = document.getElementById('tc-turn-desc');
+
+        for (let i = 1; i <= 3; i++) {
+          const sBox = document.getElementById(`tc-turn-s${i}`);
+          if (!sBox) continue;
+          sBox.className = i <= state.strikes
+            ? 'w-11 h-11 rounded-xl border-2 border-yellow-300 bg-red-600 flex items-center justify-center font-display text-2xl text-white shadow-[0_0_16px_rgba(239,68,68,0.9)] transition'
+            : 'w-11 h-11 rounded-xl border-2 border-red-500/40 bg-slate-900/90 flex items-center justify-center font-display text-2xl text-red-500/25 transition';
+        }
+
+        const playTeamName = state.playingTeam === 1 ? state.team1Name : state.team2Name;
+
+        if (state.playingTeam === myTeamNum) {
+          gateBadge.textContent = 'Your Turn!';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 border border-emerald-400/50';
+          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-emerald-950/90 border-emerald-400 text-white';
+          turnIcon.textContent = '🎯';
+          turnTitle.textContent = '🎯 YOUR TEAM IS PLAYING!';
+          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-emerald-300';
+          turnDesc.textContent = state.strikes === 2
+            ? 'Careful — 2 strikes! One more miss passes the board to steal!'
+            : 'Work together and call out answers to clear the board!';
+        } else if (state.strikes === 2) {
+          gateBadge.textContent = '2 Strikes!';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/30 text-amber-200 border border-amber-400 animate-pulse';
+          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-amber-950/95 border-amber-400 text-white';
+          turnIcon.textContent = '🚨';
+          turnTitle.textContent = '🚨 GET READY TO STEAL!';
+          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-yellow-300 animate-pulse';
+          turnDesc.textContent = `${playTeamName} has 2 strikes! Huddle up and pick ONE answer now!`;
+        } else {
+          gateBadge.textContent = 'Watch Board';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
+          turnCard.className = 'w-full rounded-3xl p-5 sm:p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-3 border-2 bg-slate-950/90 border-slate-700 text-white';
+          turnIcon.textContent = '🤫';
+          turnTitle.textContent = `🤫 ${playTeamName.toUpperCase()} IS PLAYING`;
+          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-amber-300';
+          turnDesc.textContent = 'Watch for 3 strikes — huddle quietly in case you get a chance to steal!';
+        }
+        return;
+      }
+
+      // Default: state.roundPhase === 'faceoff' — ONLY check buzzedTeam here!
+      activeBuzzerWrap.classList.remove('hidden');
+      turnCard.classList.add('hidden');
+      gateBadge.textContent = 'Face-Off';
+      gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/40';
+
+      const buzzBtn = document.getElementById('tc-buzz-btn');
+      const buzzIcon = document.getElementById('tc-buzz-icon');
+      const buzzLabel = document.getElementById('tc-buzz-label');
+      const buzzStatus = document.getElementById('tc-buzz-status');
+
+      if (!state.buzzedTeam) {
+        buzzBtn.disabled = false;
+        buzzBtn.classList.remove('opacity-40', 'grayscale', 'giant-buzzer-won');
+        buzzIcon.textContent = '🚨';
+        buzzLabel.textContent = 'BUZZ IN!';
+        buzzStatus.textContent = 'Tap as fast as you can!';
+        buzzStatus.className = 'text-base font-extrabold text-amber-300 min-h-[24px] text-center';
+      } else if (state.buzzedTeam === myTeamNum) {
+        buzzBtn.disabled = true;
+        buzzBtn.classList.remove('opacity-40', 'grayscale');
+        buzzBtn.classList.add('giant-buzzer-won');
+        buzzIcon.textContent = '🏆';
+        buzzLabel.textContent = 'YOU BUZZED IN FIRST!';
+        buzzStatus.textContent = 'Tell the host your answer!';
+        buzzStatus.className = 'text-lg font-extrabold text-emerald-300 min-h-[24px] text-center';
+      } else {
+        const otherName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
+        buzzBtn.disabled = true;
+        buzzBtn.classList.remove('giant-buzzer-won');
+        buzzBtn.classList.add('opacity-40', 'grayscale');
+        buzzIcon.textContent = '⏳';
+        buzzLabel.textContent = 'LOCKED';
+        buzzStatus.textContent = `⏳ ${otherName} BUZZED IN FIRST! Listen up — your turn next in the face-off!`;
+        buzzStatus.className = 'text-sm font-extrabold text-slate-300 min-h-[24px] text-center';
       }
     }
 
@@ -2939,7 +3125,7 @@
         banner.className = 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 rounded-2xl px-6 py-3 shadow-2xl flex items-center justify-center gap-3 text-center transition-all duration-300';
         iconL.textContent = '🚨'; iconR.textContent = '🚨';
         textEl.textContent = `${tName} BUZZED IN!`;
-      } else if (state.roundPhase === 'playing' && state.playingTeam) {
+      } else if (state.roundPhase === 'play' && state.playingTeam) {
         const pName = state.playingTeam === 1 ? state.team1Name : state.team2Name;
         banner.className = 'bg-gradient-to-r from-emerald-800 via-emerald-700 to-emerald-800 border-2 border-amber-400/70 text-white rounded-2xl px-6 py-2.5 shadow-xl flex items-center justify-center gap-3 text-center transition-all duration-300';
         iconL.textContent = '🎯'; iconR.textContent = '🎯';
@@ -2948,12 +3134,12 @@
         const sName = state.stealingTeam === 1 ? state.team1Name : state.team2Name;
         banner.className = 'bg-gradient-to-r from-red-700 via-amber-500 to-red-700 border-2 border-yellow-200 text-white rounded-2xl px-6 py-3 shadow-2xl flex items-center justify-center gap-3 text-center animate-pulse';
         iconL.textContent = '⚡'; iconR.textContent = '⚡';
-        textEl.textContent = `3 STRIKES! ${sName}'S TURN TO STEAL!`;
-      } else if (state.roundPhase === 'round_over' && state.lastRoundWinner) {
-        const wName = state.lastRoundWinner === 1 ? state.team1Name : state.team2Name;
+        textEl.textContent = `${sName} — CHANCE TO STEAL!`;
+      } else if (state.roundPhase === 'awarded' && state.roundWinner) {
+        const wName = state.roundWinner === 1 ? state.team1Name : state.team2Name;
         banner.className = 'bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-500 text-slate-950 rounded-2xl px-6 py-3 shadow-2xl flex items-center justify-center gap-3 text-center';
         iconL.textContent = '🏆'; iconR.textContent = '🏆';
-        textEl.textContent = `${wName} WINS THE ROUND!${state.lastAwardedPoints ? ` (+${state.lastAwardedPoints} PTS)` : ''}`;
+        textEl.textContent = `${wName} WON${state.roundAwardedPoints ? ` ${state.roundAwardedPoints} PTS!` : '!'}`;
       } else {
         banner.classList.add('hidden');
       }
@@ -2974,7 +3160,7 @@
     }
 
     function resetFaceoff() {
-      state.roundPhase = state.questionVisible ? 'faceoff' : 'standby';
+      state.roundPhase = 'faceoff';
       state.buzzedTeam = null;
       state.playingTeam = null;
       state.stealingTeam = null;
@@ -2995,8 +3181,9 @@
       const stage = GAME_STAGES[state.currentStageIndex];
       if (!stage || stage.type !== 'main') return;
       if (!state.questionVisible) state.questionVisible = true;
-      state.roundPhase = 'playing';
+      state.roundPhase = 'play';
       state.playingTeam = teamNum;
+      state.buzzedTeam = null;
       state.stealingTeam = null;
       state.strikes = 0;
       updateStrikeDots();
@@ -3013,9 +3200,9 @@
         else state.team2Score += pts;
         state.roundBank = 0;
       }
-      state.lastRoundWinner = winnerTeam;
-      state.lastAwardedPoints = pts;
-      state.roundPhase = 'round_over';
+      state.roundWinner = winnerTeam;
+      state.roundAwardedPoints = pts;
+      state.roundPhase = 'awarded';
       saveState();
       syncTeamUI();
       playFanfare();
@@ -3028,7 +3215,7 @@
       if (index < 0 || index >= GAME_STAGES.length) return;
       stopFmTimer();
       state.currentStageIndex = index;
-      state.roundPhase = 'standby';
+      state.roundPhase = 'faceoff';
       state.questionVisible = false;
       state.roundBank = 0;
       state.strikes = 0;
@@ -3037,8 +3224,8 @@
       state.buzzedTeam = null;
       state.playingTeam = null;
       state.stealingTeam = null;
-      state.lastRoundWinner = null;
-      state.lastAwardedPoints = 0;
+      state.roundWinner = null;
+      state.roundAwardedPoints = 0;
       saveState();
       renderCurrentStage();
       renderTVStatusBanner();
@@ -3127,7 +3314,6 @@
       if (!stage || stage.type !== 'main' || state.revealedIndices.includes(idx)) return;
       if (!state.questionVisible) {
         state.questionVisible = true;
-        if (state.roundPhase === 'standby') state.roundPhase = 'faceoff';
         renderMainBoard(stage);
       }
       state.revealedIndices.push(idx);
@@ -3135,7 +3321,7 @@
       if (cardEl) cardEl.classList.add('is-flipped');
 
       // Only add points if round hasn't already ended
-      if (state.roundPhase !== 'round_over') {
+      if (state.roundPhase !== 'awarded') {
         state.roundBank += stage.answers[idx].points * state.multiplier;
         document.getElementById('round-bank').textContent = state.roundBank;
       }
@@ -3149,7 +3335,7 @@
         return;
       }
 
-      if (state.roundPhase === 'playing' && state.playingTeam && state.revealedIndices.length >= stage.answers.length) {
+      if (state.roundPhase === 'play' && state.playingTeam && state.revealedIndices.length >= stage.answers.length) {
         const pName = state.playingTeam === 1 ? state.team1Name : state.team2Name;
         completeRoundAward(state.playingTeam, `🎉 ${pName} CLEARED THE BOARD!`);
         return;
@@ -3176,7 +3362,7 @@
     function setMultiplier(mult) {
       state.multiplier = mult;
       const stage = GAME_STAGES[state.currentStageIndex];
-      if (stage && stage.type === 'main' && state.roundPhase !== 'round_over') {
+      if (stage && stage.type === 'main' && state.roundPhase !== 'awarded') {
         state.roundBank = state.revealedIndices.reduce((sum, idx) => sum + stage.answers[idx].points * mult, 0);
         document.getElementById('round-bank').textContent = state.roundBank;
       }
@@ -3206,7 +3392,7 @@
       showGiantStrikeOverlay(state.strikes);
 
       // 3rd strike automatically passes control to the other team for 1 guess to steal
-      if (state.strikes >= 3 && state.roundPhase === 'playing' && state.playingTeam) {
+      if (state.strikes >= 3 && state.roundPhase === 'play' && state.playingTeam) {
         state.roundPhase = 'steal';
         state.stealingTeam = state.playingTeam === 1 ? 2 : 1;
         renderTVStatusBanner();
@@ -3229,7 +3415,7 @@
     function clearStrikes() {
       state.strikes = 0;
       if (state.roundPhase === 'steal' && state.playingTeam) {
-        state.roundPhase = 'playing';
+        state.roundPhase = 'play';
         state.stealingTeam = null;
         renderTVStatusBanner();
       }
@@ -3516,9 +3702,9 @@
     function confirmResetGame() {
       state.team1Score = 0; state.team2Score = 0; state.roundBank = 0;
       state.strikes = 0; state.revealedIndices = []; state.currentStageIndex = 0;
-      state.roundPhase = 'standby'; state.questionVisible = false; state.fastMoneyData = {};
+      state.roundPhase = 'faceoff'; state.questionVisible = false; state.fastMoneyData = {};
       state.buzzedTeam = null; state.playingTeam = null; state.stealingTeam = null;
-      state.lastRoundWinner = null; state.lastAwardedPoints = 0;
+      state.roundWinner = null; state.roundAwardedPoints = 0;
       saveState(); syncTeamUI(); renderCurrentStage(); renderTVStatusBanner(); closeResetModal(); broadcastState();
       showToast('Game reset to Round 1!');
     }
