@@ -183,13 +183,6 @@
     }
     .btn-emerald:hover { background: linear-gradient(180deg, #34d399 0%, #059669 100%); }
 
-    .blurred-secret {
-      filter: blur(10px);
-      opacity: 0.25;
-      pointer-events: none;
-      transition: all 0.3s ease;
-    }
-
     /* Tactile Giant Buzzer Button */
     .giant-buzzer {
       background: radial-gradient(circle at 35% 30%, #ff5a5f, #dc2626 55%, #7f1d1d 100%);
@@ -231,16 +224,15 @@
           Christmas Family Feud 2026
         </h1>
         <p class="text-emerald-100/85 mt-2 text-sm sm:text-base max-w-xl mx-auto">
-          Works across cellular data (5G/LTE) &amp; any Wi-Fi! Launch the TV Board on your laptop, then scan the QR code with your phones.
+          Launch the TV Board on your laptop, then scan the QR code or enter the 4-letter Room Code on your phones to play!
         </p>
       </div>
 
       <!-- Pre-filled Room Code Banner if ?room=XXXX is in URL -->
       <div id="prefilled-room-banner" class="hidden w-full max-w-lg bg-emerald-950/90 border-2 border-emerald-400 rounded-2xl px-4 py-3 text-center shadow-lg">
         <div class="flex items-center justify-center gap-2 flex-wrap">
-          <span class="text-emerald-200 text-sm font-semibold">Room Code ready:</span>
+          <span class="text-emerald-200 text-sm font-semibold">Room Code Ready:</span>
           <span id="prefilled-room-code" class="font-display text-2xl text-yellow-300 tracking-widest">XXXX</span>
-          <span id="prefilled-sync-mode" class="text-[11px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-800 text-emerald-100">Cloud Sync</span>
         </div>
       </div>
 
@@ -268,7 +260,7 @@
             <div class="text-4xl mb-3">📱🔑</div>
             <h2 class="font-display text-2xl uppercase text-blue-300">Host Remote (Phone)</h2>
             <p class="text-slate-300 text-sm mt-1">
-              Display questions, see who buzzed in first, tap answers to reveal on TV, run Fast Money, and give strikes.
+              Display questions, manage Pass or Play, tap answers to reveal on TV, run Fast Money, and give strikes.
             </p>
           </div>
           <div class="flex flex-col gap-2">
@@ -291,7 +283,7 @@
             <div class="text-4xl mb-3">🚨🎮</div>
             <h2 class="font-display text-2xl uppercase text-emerald-300">Team Buzzer (Phone)</h2>
             <p class="text-slate-300 text-sm mt-1">
-              Pick Team 1 or Team 2, customize your team name, and hit the giant buzzer as soon as the question appears!
+              Pick Team 1 or Team 2, customize your team name, buzz in for the Face-Off, and track your live turn!
             </p>
           </div>
           <div class="flex flex-col gap-2">
@@ -321,9 +313,9 @@
         </div>
       </div>
 
-      <!-- Optional Advanced Phone DB Input if not scanned via QR -->
+      <!-- Optional Server Settings -->
       <details class="w-full max-w-lg bg-slate-950/75 border border-slate-800 rounded-2xl px-4 py-2.5 text-xs text-slate-300">
-        <summary class="cursor-pointer font-semibold text-emerald-300">✅ Built-in Cloud Sync Ready (Cellular &amp; Wi-Fi)</summary>
+        <summary class="cursor-pointer font-semibold text-emerald-300">⚙️ Server Settings</summary>
         <div class="mt-2 flex flex-col gap-1.5">
           <input
             id="manual-db-input"
@@ -332,7 +324,7 @@
             placeholder="https://familyfued-ba8db-default-rtdb.firebaseio.com"
             class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none"
           />
-          <p class="text-[11px] text-slate-400">Your Firebase database URL is built in permanently—phones connect automatically over 5G/LTE or any Wi-Fi.</p>
+          <p class="text-[11px] text-slate-400">Your database endpoint is pre-configured automatically.</p>
         </div>
       </details>
     </div>
@@ -876,13 +868,8 @@
   <div id="qr-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
     <div class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl text-center my-auto">
       <div class="flex items-center justify-between mb-2">
-        <h3 class="font-display text-2xl uppercase text-amber-300">📱 Connect Phones (Cellular &amp; Wi-Fi)</h3>
+        <h3 class="font-display text-2xl uppercase text-amber-300">📱 Connect Phones</h3>
         <button onclick="closeQrModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold">✕</button>
-      </div>
-
-      <!-- Sync Mode Status Badge -->
-      <div id="fb-status-badge" class="mb-3 px-3 py-2 rounded-xl bg-emerald-950/90 border border-emerald-400 text-emerald-200 text-xs font-bold">
-        ✅ Cloud Sync Active (Built-in Firebase) — Works on Cellular &amp; Any Wi-Fi
       </div>
 
       <!-- QR Code & Room Code -->
@@ -904,10 +891,10 @@
         <div id="qr-status-t2" class="py-2 px-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-400">Team 2: Waiting</div>
       </div>
 
-      <!-- Collapsible Advanced Database Settings -->
+      <!-- Collapsible Advanced Server Settings -->
       <details class="bg-slate-950/90 border border-slate-700 rounded-2xl p-3 mb-4 text-left">
         <summary class="cursor-pointer text-xs font-bold uppercase tracking-wider text-emerald-300">
-          ⚙️ Advanced Database Settings (Built-in Default)
+          ⚙️ Server Settings
         </summary>
         <div class="mt-2.5 flex flex-col gap-2">
           <div class="flex gap-2">
@@ -922,7 +909,7 @@
               Test &amp; Save
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">Pre-configured with your permanent Firebase Realtime Database URL.</p>
+          <p class="text-[11px] text-slate-400">Pre-configured with your permanent database endpoint.</p>
         </div>
       </details>
 
@@ -1433,7 +1420,7 @@
     }
 
     /* =========================================================================
-       4. GLOBAL STATE, FIREBASE CLOUD SYNC & PEERJS FALLBACK VARIABLES
+       4. GLOBAL STATE, FIREBASE SYNC & PEERJS FALLBACK VARIABLES
        ========================================================================= */
     const DEFAULT_FIREBASE_URL = "https://familyfued-ba8db-default-rtdb.firebaseio.com";
     const STORAGE_KEY = 'xmas_family_feud_2026_state_v3';
@@ -1446,7 +1433,6 @@
     let myCustomTeamName = '';
     let roomCode = '';
     let hrFmTarget = 'p1';
-    let lastClientTurnPhase = 'faceoff';
 
     // Firebase SSE & Polling handles
     let tvActionsEventSource = null;
@@ -1554,11 +1540,12 @@
     function initApp() {
       startSnowfall();
 
-      // Clean up any legacy room key if previously saved
       try { localStorage.removeItem('xmas_family_feud_2026_tv_room'); } catch (e) {}
 
-      // Always default to hardcoded Firebase URL unless overridden
-      const savedFb = normalizeFirebaseUrl(localStorage.getItem(FB_URL_STORAGE_KEY) || '');
+      let savedFb = '';
+      try {
+        savedFb = normalizeFirebaseUrl(localStorage.getItem(FB_URL_STORAGE_KEY) || '');
+      } catch (e) {}
       firebaseDbUrl = savedFb || normalizeFirebaseUrl(DEFAULT_FIREBASE_URL);
 
       const tvInput = document.getElementById('tv-firebase-url');
@@ -1580,12 +1567,10 @@
       if (urlRoom.length === 4) {
         const banner = document.getElementById('prefilled-room-banner');
         const codeSpan = document.getElementById('prefilled-room-code');
-        const modeSpan = document.getElementById('prefilled-sync-mode');
         const hostIn = document.getElementById('host-room-input');
         const teamIn = document.getElementById('team-room-input');
         if (banner) banner.classList.remove('hidden');
         if (codeSpan) codeSpan.textContent = urlRoom;
-        if (modeSpan) modeSpan.textContent = 'Cloud Sync (5G/Wi-Fi)';
         if (hostIn) hostIn.value = urlRoom;
         if (teamIn) teamIn.value = urlRoom;
         const tvCard = document.getElementById('role-card-tv');
@@ -1602,17 +1587,14 @@
     }
 
     function returnToRoleSelector() {
-      // Cleanly stop Firebase EventSource and polling timers
       stopClientFirebaseListeners();
 
-      // Close any PeerJS client connections
       if (clientConn) { try { clientConn.close(); } catch (e) {} clientConn = null; }
       if (peer && appRole !== 'tv') { try { peer.destroy(); } catch (e) {} peer = null; }
 
       const previousCode = sanitizeRoomCode(roomCode);
       appRole = null;
 
-      // Pre-fill room inputs with last roomCode so correcting a typo is effortless
       if (previousCode.length === 4) {
         const hInput = document.getElementById('host-room-input');
         const tInput = document.getElementById('team-room-input');
@@ -1620,7 +1602,6 @@
         if (tInput) tInput.value = previousCode;
       }
 
-      // Clean ?role= from the browser URL so it never auto-jumps back in
       try {
         const url = new URL(window.location.href);
         url.searchParams.delete('role');
@@ -1716,7 +1697,6 @@
       const customNameEl = document.getElementById('team-custom-name-input');
       myCustomTeamName = (customNameEl ? customNameEl.value : '').trim();
       roomCode = code;
-      lastClientTurnPhase = state.turnPhase || 'faceoff';
 
       showOnlyView('team-controller-view');
       const inlineInput = document.getElementById('tc-inline-name');
@@ -1726,7 +1706,7 @@
     }
 
     /* =========================================================================
-       6. TV BOARD TRANSPORT (FIREBASE CLOUD SYNC + PEERJS FALLBACK)
+       6. TV BOARD TRANSPORT (FIREBASE SYNC + PEERJS FALLBACK)
        ========================================================================= */
     function initTVTransport() {
       syncTransport = firebaseDbUrl ? 'firebase' : 'peerjs';
@@ -1761,7 +1741,7 @@
         });
       } catch (e) {}
 
-      // 1.2s Polling Fallback for actions (ensures reliability on mobile 5G/LTE even if SSE drops)
+      // 1.2s Polling Fallback for actions
       tvActionsPollTimer = setInterval(async () => {
         if (appRole !== 'tv' || syncTransport !== 'firebase') return;
         try {
@@ -1782,6 +1762,7 @@
     function initTVPeerFallback() {
       if (peer) { try { peer.destroy(); } catch (e) {} }
       try {
+        if (typeof Peer === 'undefined') return;
         peer = new Peer(`cff2026-${roomCode}`, { config: PEER_ICE_CONFIG });
         peer.on('connection', (conn) => {
           const entry = { conn, role: null, team: null };
@@ -1850,7 +1831,6 @@
         processedActionIds.delete(first);
       }
 
-      // Clean up processed action in Firebase
       if (syncTransport === 'firebase' && firebaseDbUrl && !String(actionId).startsWith('peer-')) {
         fetch(`${firebaseDbUrl}/rooms/${roomCode}/actions/${actionId}.json`, { method: 'DELETE' }).catch(() => {});
       }
@@ -1872,7 +1852,6 @@
 
       if (action.type === 'BUZZ') {
         const stage = GAME_STAGES[state.currentStageIndex];
-        // First-write-wins lockout: only accept buzz during Face-Off when question is visible and no team has buzzed yet
         if (
           stage &&
           stage.type === 'main' &&
@@ -1980,8 +1959,9 @@
     async function testAndSaveFirebaseUrl() {
       const input = document.getElementById('tv-firebase-url');
       const btn = document.getElementById('btn-test-fb');
+      if (!input || !btn) return;
       const url = normalizeFirebaseUrl(input.value);
-      if (!url) { showToast('Enter a valid Firebase URL'); return; }
+      if (!url) { showToast('Enter a valid Server URL'); return; }
       btn.textContent = 'Testing...';
       try {
         const res = await fetch(`${url}/ping.json`, {
@@ -1991,12 +1971,12 @@
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         firebaseDbUrl = url;
-        localStorage.setItem(FB_URL_STORAGE_KEY, url);
+        try { localStorage.setItem(FB_URL_STORAGE_KEY, url); } catch (e) {}
         initTVFirebase();
         broadcastState();
-        showToast('✅ Cloud Sync connected & saved!');
+        showToast('✅ Server connected & saved!');
       } catch (e) {
-        showToast('❌ Could not reach Firebase URL');
+        showToast('❌ Could not reach Server URL');
       } finally {
         btn.textContent = 'Test & Save';
       }
@@ -2010,7 +1990,7 @@
       const bHost = document.getElementById('tv-badge-host');
       const b1 = document.getElementById('tv-badge-t1');
       const b2 = document.getElementById('tv-badge-t2');
-      if (bHost) bHost.className = `w-2.5 h-2.5 rounded-full ${hasHost ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-500'}`;
+      if (bHost) bHost.className = `w-2 h-2 rounded-full ${hasHost ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-500'}`;
       if (b1) b1.className = `w-2 h-2 rounded-full ${hasT1 ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}`;
       if (b2) b2.className = `w-2 h-2 rounded-full ${hasT2 ? 'bg-emerald-400 shadow-[0_0_8px_#34d399]' : 'bg-slate-600'}`;
 
@@ -2044,7 +2024,7 @@
     }
 
     function initClientFirebase() {
-      setClientStatus('Connecting to Cloud...', false);
+      setClientStatus('Connecting...', false);
       stopClientFirebaseListeners();
 
       const stateUrl = `${firebaseDbUrl}/rooms/${roomCode}/state.json`;
@@ -2086,7 +2066,7 @@
       try {
         const res = await fetch(stateUrl);
         if (!res.ok) {
-          setClientStatus('DB Error — tap Sync', false);
+          setClientStatus('Connection Error — tap Sync', false);
           return;
         }
         const remoteState = await res.json();
@@ -2115,13 +2095,12 @@
         buzzedTeam: remoteState.buzzedTeam || null
       };
 
-      // Vibrate stealing team's phone once on entering Steal phase!
+      // Vibrate stealing team's phone once on entering Steal phase
       if (appRole === 'team' && prevPhase !== 'steal' && state.turnPhase === 'steal' && state.stealingTeam === myTeamNum) {
         try { if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 180]); } catch (e) {}
       }
-      lastClientTurnPhase = state.turnPhase;
 
-      setClientStatus(`Cloud Connected • Room ${roomCode}`, true);
+      setClientStatus(`Connected • Room ${roomCode}`, true);
       if (appRole === 'host') renderHostRemoteUI();
       if (appRole === 'team') renderTeamControllerUI();
     }
@@ -2131,7 +2110,6 @@
       if (clientStatePollTimer) { clearInterval(clientStatePollTimer); clientStatePollTimer = null; }
     }
 
-    // Wake up immediately if phone screen unlocks
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && (appRole === 'host' || appRole === 'team')) {
         if (syncTransport === 'firebase' && firebaseDbUrl) {
@@ -2143,8 +2121,12 @@
     });
 
     function initClientPeerFallback() {
-      setClientStatus('Connecting via PeerJS...', false);
+      setClientStatus('Connecting...', false);
       if (peer) { try { peer.destroy(); } catch (e) {} }
+      if (typeof Peer === 'undefined') {
+        setClientStatus('Disconnected — tap Sync', false);
+        return;
+      }
 
       peer = new Peer({ config: PEER_ICE_CONFIG });
       peer.on('open', () => {
@@ -2152,7 +2134,7 @@
         clientConn = peer.connect(tvPeerId, { reliable: true });
 
         clientConn.on('open', () => {
-          setClientStatus(`PeerJS Connected • Room ${roomCode}`, true);
+          setClientStatus(`Connected • Room ${roomCode}`, true);
           clientConn.send({
             type: 'IDENTIFY',
             role: appRole,
@@ -2168,11 +2150,11 @@
         });
 
         clientConn.on('close', () => {
-          setClientStatus('Disconnected — tap Sync Now', false);
+          setClientStatus('Disconnected — tap Sync', false);
         });
       });
       peer.on('error', () => {
-        setClientStatus('Connection failed — tap Sync Now', false);
+        setClientStatus('Connection failed — tap Sync', false);
       });
     }
 
@@ -2187,7 +2169,7 @@
       } else if (clientConn && clientConn.open) {
         clientConn.send(actionObj);
       } else {
-        showToast('Not connected — tap Sync Now');
+        showToast('Not connected — tap Sync');
       }
     }
 
@@ -2335,7 +2317,7 @@
                 </div>
                 <div class="pt-1.5 border-t border-slate-800/90">
                   <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5 text-center">
-                    Pass or Play — Select Playing Team:
+                    Pass or Play — Select Which Team Plays Board:
                   </div>
                   <div class="grid grid-cols-2 gap-2">
                     <button onclick="sendHostCmd('SET_PLAYING_TEAM', { team: 1 })" class="btn-crimson py-2.5 px-2 rounded-xl font-display text-base uppercase tracking-wider active:scale-95 truncate">
@@ -2425,12 +2407,12 @@
             const origName = escapeHtml(state.playingTeam === 1 ? state.team1Name : state.team2Name);
             primaryStrikeWrap.innerHTML = `
               <button onclick="sendHostCmd('STEAL_MISS')" class="w-full btn-crimson py-4 rounded-2xl font-display text-xl sm:text-2xl uppercase tracking-wider active:scale-95 transition shadow-xl">
-                ❌ STEAL MISSED! (Awards Pot to ${origName})
+                ❌ STEAL MISSED! (Award Pot → ${origName})
               </button>
             `;
           } else if (state.turnPhase === 'faceoff') {
             primaryStrikeWrap.innerHTML = `
-              <button onclick="sendHostCmd('STRIKE')" class="w-full btn-crimson py-3.5 rounded-2xl font-display text-xl uppercase tracking-wider active:scale-95 transition">
+              <button onclick="sendHostCmd('FACEOFF_STRIKE')" class="w-full btn-crimson py-3.5 rounded-2xl font-display text-xl uppercase tracking-wider active:scale-95 transition">
                 ❌ FACE-OFF MISS (Flash 1 X)
               </button>
             `;
@@ -2452,169 +2434,48 @@
         }
         if (phaseWrap) phaseWrap.innerHTML = '';
       }
-        } else {
-          if (visPill) {
-            visPill.textContent = 'Live on TV';
-            visPill.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-          }
-
-          if (state.roundPhase === 'faceoff') {
-            const buzzBanner = state.buzzedTeam
-              ? `<div class="w-full text-center px-3 py-2 rounded-xl bg-amber-400 text-slate-950 font-display text-xl uppercase tracking-wider shadow">🚨 ${escapeHtml(state.buzzedTeam === 1 ? state.team1Name : state.team2Name)} BUZZED IN FIRST!</div>`
-              : `<div class="w-full text-center px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">🚨 Buzzers Open — Waiting for Face-Off Buzz...</div>`;
-
-            gateWrap.innerHTML = buzzBanner;
-            phaseWrap.innerHTML = `
-              <div class="grid grid-cols-2 gap-2">
-                <button onclick="sendHostCmd('RESET_BUZZERS')" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-200 text-xs font-bold active:scale-95">
-                  🔄 Re-Open Buzzers
-                </button>
-                <button onclick="sendHostCmd('FACEOFF_STRIKE')" class="py-2 px-2.5 rounded-xl bg-red-950/90 hover:bg-red-900 border border-red-500/60 text-red-200 text-xs font-bold active:scale-95">
-                  ❌ Face-Off Miss (X)
-                </button>
-              </div>
-              <div class="pt-1.5 border-t border-slate-800/90">
-                <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-300 mb-1.5 text-center">
-                  Pass or Play — Select Which Team Plays Board:
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                  <button onclick="sendHostCmd('SET_PLAYING_TEAM', { team: 1 })" class="btn-crimson py-2.5 px-2 rounded-xl font-display text-base uppercase tracking-wider active:scale-95 truncate">
-                    ▶️ ${t1} Plays
-                  </button>
-                  <button onclick="sendHostCmd('SET_PLAYING_TEAM', { team: 2 })" class="btn-emerald py-2.5 px-2 rounded-xl font-display text-base uppercase tracking-wider active:scale-95 truncate">
-                    ▶️ ${t2} Plays
-                  </button>
-                </div>
-              </div>
-            `;
-          } else if (state.roundPhase === 'play') {
-            const activeName = escapeHtml(state.playingTeam === 1 ? state.team1Name : state.team2Name);
-            const otherTeam = state.playingTeam === 1 ? 2 : 1;
-            const otherName = escapeHtml(otherTeam === 1 ? state.team1Name : state.team2Name);
-            gateWrap.innerHTML = `
-              <div class="w-full py-2.5 px-3 rounded-xl bg-emerald-950/90 border-2 border-emerald-400 text-emerald-200 font-display text-xl uppercase tracking-wider text-center shadow">
-                🎯 Playing: ${activeName} (${state.strikes}/3 Strikes)
-              </div>
-            `;
-            phaseWrap.innerHTML = `
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="text-slate-400">3 strikes auto-passes to ${otherName} to steal!</span>
-                <button onclick="sendHostCmd('SET_PLAYING_TEAM', { team: ${otherTeam} })" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-600 text-amber-200 font-bold shrink-0 active:scale-95">
-                  ⇄ Switch to ${otherName}
-                </button>
-              </div>
-            `;
-          } else if (state.roundPhase === 'steal') {
-            const stealName = escapeHtml(state.stealingTeam === 1 ? state.team1Name : state.team2Name);
-            const origName = escapeHtml(state.playingTeam === 1 ? state.team1Name : state.team2Name);
-            gateWrap.innerHTML = `
-              <div class="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-red-700 via-amber-500 to-red-700 text-white font-display text-xl uppercase tracking-wider text-center shadow-lg animate-pulse">
-                🚨 ${stealName} — 1 CHANCE TO STEAL!
-              </div>
-            `;
-            phaseWrap.innerHTML = `
-              <div class="text-xs text-amber-200 text-center font-semibold">
-                Tap a matching answer below to <strong class="text-white">STEAL &amp; AUTO-AWARD</strong> the pot to ${stealName}, or tap <strong class="text-red-300">STEAL MISSED</strong> to award the pot to ${origName}!
-              </div>
-            `;
-          } else if (state.roundPhase === 'resolved') {
-            const winName = state.roundWinner ? escapeHtml(state.roundWinner === 1 ? state.team1Name : state.team2Name) : 'Team';
-            gateWrap.innerHTML = `
-              <div class="w-full py-2.5 px-3 rounded-xl bg-amber-500/20 border-2 border-amber-400 text-yellow-300 font-display text-xl uppercase tracking-wider text-center">
-                🏆 ${winName} Won the Round!
-              </div>
-            `;
-            phaseWrap.innerHTML = `
-              <div class="text-xs text-slate-300 text-center">
-                Points awarded! You can freely reveal any remaining answers below (no extra points added), then tap <strong>Next Question</strong>.
-              </div>
-            `;
-          }
-        }
-
-        // Customize Answer Key header & Primary Strike/Steal Miss button by phase
-        if (answerInstruction) {
-          if (state.roundPhase === 'steal') {
-            const stealName = state.stealingTeam === 1 ? state.team1Name : state.team2Name;
-            answerInstruction.textContent = `🚨 Tap Matching Answer to STEAL Pot for ${stealName}:`;
-            answerInstruction.className = 'text-xs font-extrabold uppercase text-amber-300 mb-2 animate-pulse';
-          } else if (state.roundPhase === 'resolved') {
-            answerInstruction.textContent = 'Tap Any Remaining Answer to Reveal (No Points Added):';
-            answerInstruction.className = 'text-xs font-bold uppercase text-emerald-300 mb-2';
-          } else {
-            answerInstruction.textContent = 'Tap Answer to Reveal on TV:';
-            answerInstruction.className = 'text-xs font-bold uppercase text-amber-300 mb-2';
-          }
-        }
-
-        if (primaryStrikeWrap) {
-          if (state.roundPhase === 'steal') {
-            const origName = escapeHtml(state.playingTeam === 1 ? state.team1Name : state.team2Name);
-            primaryStrikeWrap.innerHTML = `
-              <button onclick="sendHostCmd('STEAL_MISS')" class="w-full btn-crimson py-4 rounded-2xl font-display text-xl sm:text-2xl uppercase tracking-wider active:scale-95 transition shadow-xl">
-                ❌ STEAL MISSED! (Award Pot → ${origName})
-              </button>
-            `;
-          } else if (state.roundPhase === 'faceoff') {
-            primaryStrikeWrap.innerHTML = `
-              <button onclick="sendHostCmd('FACEOFF_STRIKE')" class="w-full btn-crimson py-3.5 rounded-2xl font-display text-xl uppercase tracking-wider active:scale-95 transition">
-                ❌ FACE-OFF MISS (Flash 1 X)
-              </button>
-            `;
-          } else {
-            primaryStrikeWrap.innerHTML = `
-              <button onclick="sendHostCmd('STRIKE')" class="w-full btn-crimson py-4 rounded-2xl font-display text-2xl uppercase tracking-wider active:scale-95 transition">
-                ❌ STRIKE (X) — <span id="hr-strike-count">${state.strikes}</span> / 3
-              </button>
-            `;
-          }
-        }
-      } else {
-        gateWrap.innerHTML = `
-          <div class="w-full py-2 px-3 rounded-xl bg-indigo-950/90 border border-indigo-400/60 text-indigo-200 text-xs font-extrabold uppercase tracking-wider text-center">
-            ⚡ Fast Money Mode (Buzzers Hidden)
-          </div>
-        `;
-        phaseWrap.innerHTML = '';
-      }
 
       const mainPanel = document.getElementById('hr-main-panel');
       const fmPanel = document.getElementById('hr-fm-panel');
 
       if (stage.type === 'main') {
-        mainPanel.classList.remove('hidden');
-        fmPanel.classList.add('hidden');
-        document.getElementById('hr-question-text').textContent = stage.question;
+        if (mainPanel) mainPanel.classList.remove('hidden');
+        if (fmPanel) fmPanel.classList.add('hidden');
+        const qEl = document.getElementById('hr-question-text');
+        if (qEl) qEl.textContent = stage.question;
 
         const btnWrap = document.getElementById('hr-answer-buttons');
-        btnWrap.innerHTML = stage.answers.map((a, idx) => {
-          const revealed = state.revealedIndices.includes(idx);
-          return `
-            <button
-              onclick="sendHostCmd('REVEAL_ANSWER', { idx: ${idx} })"
-              class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl border text-left transition active:scale-[0.98] ${
-                revealed
-                  ? 'bg-emerald-950/80 border-emerald-500/70 text-emerald-200'
-                  : 'bg-slate-900 hover:bg-blue-900/70 border-slate-700 text-white'
-              }"
-            >
-              <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-6 h-6 rounded-full bg-blue-900 text-amber-300 font-display flex items-center justify-center text-sm shrink-0">${idx + 1}</span>
-                <span class="font-bold text-sm truncate">${escapeHtml(a.text)}</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0 ml-2">
-                <span class="font-display text-lg text-yellow-300">${a.points}</span>
-                <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ${revealed ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'}">
-                  ${revealed ? 'Shown' : 'Reveal'}
-                </span>
-              </div>
-            </button>
-          `;
-        }).join('');
+        if (btnWrap) {
+          btnWrap.innerHTML = stage.answers.map((a, idx) => {
+            const revealed = state.revealedIndices.includes(idx);
+            return `
+              <button
+                onclick="sendHostCmd('REVEAL_ANSWER', { idx: ${idx} })"
+                class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl border text-left transition active:scale-[0.98] ${
+                  revealed
+                    ? 'bg-emerald-950/80 border-emerald-500/70 text-emerald-200'
+                    : 'bg-slate-900 hover:bg-blue-900/70 border-slate-700 text-white'
+                }"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-6 h-6 rounded-full bg-blue-900 text-amber-300 font-display flex items-center justify-center text-sm shrink-0">${idx + 1}</span>
+                  <span class="font-bold text-sm truncate">${escapeHtml(a.text)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 ml-2">
+                  <span class="font-display text-lg text-yellow-300">${a.points}</span>
+                  <span class="text-[10px] uppercase font-bold px-1.5 py-0.5 rounded ${revealed ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-400'}">
+                    ${revealed ? 'Shown' : 'Reveal'}
+                  </span>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
       } else {
-        mainPanel.classList.add('hidden');
-        fmPanel.classList.remove('hidden');
-        document.getElementById('hr-fm-timer').textContent = `${state.fmTimerSeconds}s`;
+        if (mainPanel) mainPanel.classList.add('hidden');
+        if (fmPanel) fmPanel.classList.remove('hidden');
+        const fmTimerEl = document.getElementById('hr-fm-timer');
+        if (fmTimerEl) fmTimerEl.textContent = `${state.fmTimerSeconds}s`;
 
         const hideBtn = document.getElementById('hr-fm-hide-btn');
         if (hideBtn) {
@@ -2632,80 +2493,84 @@
         if (activeId.startsWith('hr-fm-custom-')) return;
 
         const fmWrap = document.getElementById('hr-fm-questions');
-        fmWrap.innerHTML = stage.questions.map((q, qIdx) => {
-          const currentEntry = fmData[hrFmTarget][qIdx] || { text: '', pts: '' };
-          const pills = q.answers.map((a) => {
-            const isSelected = currentEntry.text === a.text && String(currentEntry.pts) === String(a.points);
+        if (fmWrap) {
+          fmWrap.innerHTML = stage.questions.map((q, qIdx) => {
+            const currentEntry = fmData[hrFmTarget][qIdx] || { text: '', pts: '' };
+            const pills = q.answers.map((a) => {
+              const isSelected = currentEntry.text === a.text && String(currentEntry.pts) === String(a.points);
+              return `
+                <button
+                  onclick="sendHostCmd('FM_QUICK_PICK', { stageId: '${stage.id}', playerKey: '${hrFmTarget}', qIdx: ${qIdx}, text: '${escapeJs(a.text)}', pts: ${a.points} })"
+                  class="px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 active:scale-95 transition ${
+                    isSelected
+                      ? 'bg-emerald-900 border-emerald-400 text-white font-bold'
+                      : 'bg-slate-900 hover:bg-blue-800 border-slate-700 text-white'
+                  }"
+                >
+                  <span>${escapeHtml(a.text)}</span>
+                  <span class="font-display text-amber-300">${a.points}</span>
+                </button>
+              `;
+            }).join('');
+
             return `
-              <button
-                onclick="sendHostCmd('FM_QUICK_PICK', { stageId: '${stage.id}', playerKey: '${hrFmTarget}', qIdx: ${qIdx}, text: '${escapeJs(a.text)}', pts: ${a.points} })"
-                class="px-2.5 py-1.5 rounded-lg border text-xs flex items-center gap-1.5 active:scale-95 transition ${
-                  isSelected
-                    ? 'bg-emerald-900 border-emerald-400 text-white font-bold'
-                    : 'bg-slate-900 hover:bg-blue-800 border-slate-700 text-white'
-                }"
-              >
-                <span>${escapeHtml(a.text)}</span>
-                <span class="font-display text-amber-300">${a.points}</span>
-              </button>
+              <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="text-xs font-bold text-white leading-snug"><span class="text-amber-400">Q${qIdx + 1}:</span> ${escapeHtml(q.prompt)}</div>
+                  ${currentEntry.text ? `<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-950 border border-blue-400/50 text-amber-200">${escapeHtml(currentEntry.text)} (${currentEntry.pts || 0})</span>` : ''}
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${pills}
+                  <button
+                    onclick="sendHostCmd('FM_QUICK_PICK', { stageId: '${stage.id}', playerKey: '${hrFmTarget}', qIdx: ${qIdx}, text: 'NO MATCH', pts: 0 })"
+                    class="px-2.5 py-1.5 rounded-lg bg-red-950/90 hover:bg-red-900 border border-red-500/60 text-xs font-bold text-red-200 active:scale-95"
+                  >
+                    ❌ No Match (0)
+                  </button>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
+                  <input
+                    id="hr-fm-custom-txt-${qIdx}"
+                    type="text"
+                    value="${escapeHtml(currentEntry.text)}"
+                    placeholder="Off-board answer..."
+                    class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"
+                  />
+                  <input
+                    id="hr-fm-custom-pts-${qIdx}"
+                    type="number"
+                    min="0"
+                    max="99"
+                    value="${currentEntry.pts !== '' ? currentEntry.pts : '0'}"
+                    placeholder="0"
+                    class="w-14 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-display text-sm text-yellow-300 focus:outline-none focus:border-amber-400"
+                  />
+                  <button
+                    onclick="submitCustomFmFromHost('${stage.id}', ${qIdx})"
+                    class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 text-xs font-extrabold active:scale-95"
+                  >
+                    Set
+                  </button>
+                </div>
+              </div>
             `;
           }).join('');
-
-          return `
-            <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2">
-              <div class="flex items-start justify-between gap-2">
-                <div class="text-xs font-bold text-white leading-snug"><span class="text-amber-400">Q${qIdx + 1}:</span> ${escapeHtml(q.prompt)}</div>
-                ${currentEntry.text ? `<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-950 border border-blue-400/50 text-amber-200">${escapeHtml(currentEntry.text)} (${currentEntry.pts || 0})</span>` : ''}
-              </div>
-              <div class="flex flex-wrap gap-1.5">
-                ${pills}
-                <button
-                  onclick="sendHostCmd('FM_QUICK_PICK', { stageId: '${stage.id}', playerKey: '${hrFmTarget}', qIdx: ${qIdx}, text: 'NO MATCH', pts: 0 })"
-                  class="px-2.5 py-1.5 rounded-lg bg-red-950/90 hover:bg-red-900 border border-red-500/60 text-xs font-bold text-red-200 active:scale-95"
-                >
-                  ❌ No Match (0)
-                </button>
-              </div>
-              <div class="flex items-center gap-1.5 pt-1 border-t border-slate-800/80">
-                <input
-                  id="hr-fm-custom-txt-${qIdx}"
-                  type="text"
-                  value="${escapeHtml(currentEntry.text)}"
-                  placeholder="Off-board answer..."
-                  class="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-amber-400"
-                />
-                <input
-                  id="hr-fm-custom-pts-${qIdx}"
-                  type="number"
-                  min="0"
-                  max="99"
-                  value="${currentEntry.pts !== '' ? currentEntry.pts : '0'}"
-                  placeholder="0"
-                  class="w-14 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-center font-display text-sm text-yellow-300 focus:outline-none focus:border-amber-400"
-                />
-                <button
-                  onclick="submitCustomFmFromHost('${stage.id}', ${qIdx})"
-                  class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 text-xs font-extrabold active:scale-95"
-                >
-                  Set
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
+        }
       }
     }
 
     function setHrFmTarget(target) {
       hrFmTarget = target;
-      document.getElementById('hr-fm-target-p1').className = `flex-1 py-2 rounded-xl text-xs font-extrabold ${target === 'p1' ? 'bg-blue-600 text-white shadow' : 'bg-slate-800 text-slate-300'}`;
-      document.getElementById('hr-fm-target-p2').className = `flex-1 py-2 rounded-xl text-xs font-extrabold ${target === 'p2' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-800 text-slate-300'}`;
+      const p1Btn = document.getElementById('hr-fm-target-p1');
+      const p2Btn = document.getElementById('hr-fm-target-p2');
+      if (p1Btn) p1Btn.className = `flex-1 py-2 rounded-xl text-xs font-extrabold ${target === 'p1' ? 'bg-blue-600 text-white shadow' : 'bg-slate-800 text-slate-300'}`;
+      if (p2Btn) p2Btn.className = `flex-1 py-2 rounded-xl text-xs font-extrabold ${target === 'p2' ? 'bg-emerald-600 text-white shadow' : 'bg-slate-800 text-slate-300'}`;
       renderHostRemoteUI();
     }
 
     function updateTeamsFromHost() {
-      const t1 = document.getElementById('hr-edit-t1').value.trim();
-      const t2 = document.getElementById('hr-edit-t2').value.trim();
+      const t1 = document.getElementById('hr-edit-t1')?.value.trim() || '';
+      const t2 = document.getElementById('hr-edit-t2')?.value.trim() || '';
       sendHostCmd('UPDATE_TEAMS', { t1, t2 });
       showToast('Team names updated!');
     }
@@ -2733,14 +2598,20 @@
       }
 
       // Live Team 1 vs Team 2 scoreboard
-      document.getElementById('tc-sb-t1-name').textContent = state.team1Name;
-      document.getElementById('tc-sb-t1-score').textContent = state.team1Score;
-      document.getElementById('tc-sb-t2-name').textContent = state.team2Name;
-      document.getElementById('tc-sb-t2-score').textContent = state.team2Score;
-      document.getElementById('tc-bank-pill').textContent = state.roundBank;
+      const sbT1Name = document.getElementById('tc-sb-t1-name');
+      const sbT1Score = document.getElementById('tc-sb-t1-score');
+      const sbT2Name = document.getElementById('tc-sb-t2-name');
+      const sbT2Score = document.getElementById('tc-sb-t2-score');
+      const bankPill = document.getElementById('tc-bank-pill');
+      if (sbT1Name) sbT1Name.textContent = state.team1Name;
+      if (sbT1Score) sbT1Score.textContent = state.team1Score;
+      if (sbT2Name) sbT2Name.textContent = state.team2Name;
+      if (sbT2Score) sbT2Score.textContent = state.team2Score;
+      if (bankPill) bankPill.textContent = state.roundBank;
 
       const stage = GAME_STAGES[state.currentStageIndex];
-      document.getElementById('tc-round-label').textContent = stage.label.split(':')[0];
+      const roundLabel = document.getElementById('tc-round-label');
+      if (roundLabel) roundLabel.textContent = stage.label.split(':')[0];
 
       const gateBadge = document.getElementById('tc-gate-badge');
       const strikesPill = document.getElementById('tc-strikes-pill');
@@ -2754,71 +2625,83 @@
 
       // Gate strictly by questionVisible on main rounds
       if (stage.type !== 'main' || !state.questionVisible) {
-        standbyCard.classList.remove('hidden');
-        activeBuzzerWrap.classList.add('hidden');
-        turnStatusCard.classList.add('hidden');
-        strikesPill.classList.add('hidden');
-        strikesPill.classList.remove('flex');
-        revList.innerHTML = '';
+        if (standbyCard) standbyCard.classList.remove('hidden');
+        if (activeBuzzerWrap) activeBuzzerWrap.classList.add('hidden');
+        if (turnStatusCard) turnStatusCard.classList.add('hidden');
+        if (strikesPill) {
+          strikesPill.classList.add('hidden');
+          strikesPill.classList.remove('flex');
+        }
+        if (revList) revList.innerHTML = '';
 
         if (stage.type === 'fastmoney') {
-          gateBadge.textContent = 'Fast Money';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40';
-          qTextEl.textContent = '⚡ Fast Money Lightning Round!';
-          standbyTitle.textContent = 'Fast Money Round!';
-          standbyDesc.textContent = 'Watch the TV Board as players race the clock for 200+ points!';
+          if (gateBadge) {
+            gateBadge.textContent = 'Fast Money';
+            gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40';
+          }
+          if (qTextEl) qTextEl.textContent = '⚡ Fast Money Lightning Round!';
+          if (standbyTitle) standbyTitle.textContent = 'Fast Money Round!';
+          if (standbyDesc) standbyDesc.textContent = 'Watch the TV Board as players race the clock for 200+ points!';
         } else {
-          gateBadge.textContent = 'Standby';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
-          qTextEl.textContent = 'Waiting for host to display question...';
-          standbyTitle.textContent = 'Eyes on the TV!';
-          standbyDesc.textContent = 'Waiting for the host to display the next question...';
+          if (gateBadge) {
+            gateBadge.textContent = 'Standby';
+            gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+          }
+          if (qTextEl) qTextEl.textContent = 'Waiting for host to display question...';
+          if (standbyTitle) standbyTitle.textContent = 'Eyes on the TV!';
+          if (standbyDesc) standbyDesc.textContent = 'Waiting for the host to display the next question...';
         }
         return;
       }
 
       // Question is Live on Main Board!
-      qTextEl.textContent = stage.question;
+      if (qTextEl) qTextEl.textContent = stage.question;
 
-      revList.innerHTML = stage.answers.map((ans, idx) => {
-        const isRev = state.revealedIndices.includes(idx);
-        return isRev
-          ? `<div class="flex items-center justify-between bg-blue-950/90 border border-amber-400/60 rounded-lg px-2.5 py-1 text-xs">
-              <span class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(ans.text)}</span>
-              <span class="font-display text-sm text-yellow-300 ml-2">${ans.points}</span>
-             </div>`
-          : `<div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-500">
-              <span>${idx + 1}. • • • • • •</span>
-              <span>—</span>
-             </div>`;
-      }).join('');
+      if (revList) {
+        revList.innerHTML = stage.answers.map((ans, idx) => {
+          const isRev = state.revealedIndices.includes(idx);
+          return isRev
+            ? `<div class="flex items-center justify-between bg-blue-950/90 border border-amber-400/60 rounded-lg px-2.5 py-1 text-xs">
+                <span class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(ans.text)}</span>
+                <span class="font-display text-sm text-yellow-300 ml-2">${ans.points}</span>
+               </div>`
+            : `<div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1 text-xs text-slate-500">
+                <span>${idx + 1}. • • • • • •</span>
+                <span>—</span>
+               </div>`;
+        }).join('');
+      }
 
       // Update live 3-strike tracker dots on team phone when playing/stealing
-      if (state.turnPhase === 'playing' || state.turnPhase === 'steal') {
-        strikesPill.classList.remove('hidden');
-        strikesPill.classList.add('flex');
-        for (let i = 1; i <= 3; i++) {
-          const sDot = document.getElementById(`tc-strike-${i}`);
-          if (!sDot) continue;
-          sDot.className = i <= state.strikes
-            ? 'w-5 h-5 rounded bg-red-600 border border-yellow-300 text-[11px] font-display flex items-center justify-center text-white shadow'
-            : 'w-5 h-5 rounded bg-slate-900 border border-red-500/40 text-[11px] font-display flex items-center justify-center text-red-500/25';
+      if (strikesPill) {
+        if (state.turnPhase === 'playing' || state.turnPhase === 'steal') {
+          strikesPill.classList.remove('hidden');
+          strikesPill.classList.add('flex');
+          for (let i = 1; i <= 3; i++) {
+            const sDot = document.getElementById(`tc-strike-${i}`);
+            if (!sDot) continue;
+            sDot.className = i <= state.strikes
+              ? 'w-5 h-5 rounded bg-red-600 border border-yellow-300 text-[11px] font-display flex items-center justify-center text-white shadow'
+              : 'w-5 h-5 rounded bg-slate-900 border border-red-500/40 text-[11px] font-display flex items-center justify-center text-red-500/25';
+          }
+        } else {
+          strikesPill.classList.add('hidden');
+          strikesPill.classList.remove('flex');
         }
-      } else {
-        strikesPill.classList.add('hidden');
-        strikesPill.classList.remove('flex');
       }
 
       const phase = state.turnPhase || 'faceoff';
 
       // PHASE 1: FACE-OFF BUZZER
       if (phase === 'faceoff') {
-        gateBadge.textContent = 'Face-Off';
-        gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        if (gateBadge) {
+          gateBadge.textContent = 'Face-Off';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40';
+        }
 
-        standbyCard.classList.add('hidden');
-        turnStatusCard.classList.add('hidden');
-        activeBuzzerWrap.classList.remove('hidden');
+        if (standbyCard) standbyCard.classList.add('hidden');
+        if (turnStatusCard) turnStatusCard.classList.add('hidden');
+        if (activeBuzzerWrap) activeBuzzerWrap.classList.remove('hidden');
 
         const buzzBtn = document.getElementById('tc-buzz-btn');
         const buzzIcon = document.getElementById('tc-buzz-icon');
@@ -2826,37 +2709,49 @@
         const buzzStatus = document.getElementById('tc-buzz-status');
 
         if (!state.buzzedTeam) {
-          buzzBtn.disabled = false;
-          buzzBtn.classList.remove('opacity-40', 'grayscale', 'giant-buzzer-won');
-          buzzIcon.textContent = '🚨';
-          buzzLabel.textContent = 'BUZZ IN!';
-          buzzStatus.textContent = 'Tap as fast as you can!';
-          buzzStatus.className = 'text-base font-extrabold text-amber-300 min-h-[24px] text-center';
+          if (buzzBtn) {
+            buzzBtn.disabled = false;
+            buzzBtn.classList.remove('opacity-40', 'grayscale', 'giant-buzzer-won');
+          }
+          if (buzzIcon) buzzIcon.textContent = '🚨';
+          if (buzzLabel) buzzLabel.textContent = 'BUZZ IN!';
+          if (buzzStatus) {
+            buzzStatus.textContent = 'Tap as fast as you can!';
+            buzzStatus.className = 'text-base font-extrabold text-amber-300 min-h-[24px] text-center';
+          }
         } else if (state.buzzedTeam === myTeamNum) {
-          buzzBtn.disabled = true;
-          buzzBtn.classList.remove('opacity-40', 'grayscale');
-          buzzBtn.classList.add('giant-buzzer-won');
-          buzzIcon.textContent = '🏆';
-          buzzLabel.textContent = 'YOU BUZZED IN FIRST!';
-          buzzStatus.textContent = 'Give your Face-Off answer out loud!';
-          buzzStatus.className = 'text-lg font-extrabold text-emerald-300 min-h-[24px] text-center';
+          if (buzzBtn) {
+            buzzBtn.disabled = true;
+            buzzBtn.classList.remove('opacity-40', 'grayscale');
+            buzzBtn.classList.add('giant-buzzer-won');
+          }
+          if (buzzIcon) buzzIcon.textContent = '🏆';
+          if (buzzLabel) buzzLabel.textContent = 'YOU BUZZED IN FIRST!';
+          if (buzzStatus) {
+            buzzStatus.textContent = 'Give your Face-Off answer out loud!';
+            buzzStatus.className = 'text-lg font-extrabold text-emerald-300 min-h-[24px] text-center';
+          }
         } else {
           const buzzedName = state.buzzedTeam === 1 ? state.team1Name : state.team2Name;
-          buzzBtn.disabled = true;
-          buzzBtn.classList.remove('giant-buzzer-won');
-          buzzBtn.classList.add('opacity-40', 'grayscale');
-          buzzIcon.textContent = '🔒';
-          buzzLabel.textContent = 'LOCKED';
-          buzzStatus.textContent = `${buzzedName} buzzed in first — be ready if they miss or don't get #1!`;
-          buzzStatus.className = 'text-sm font-extrabold text-slate-300 min-h-[24px] text-center';
+          if (buzzBtn) {
+            buzzBtn.disabled = true;
+            buzzBtn.classList.remove('giant-buzzer-won');
+            buzzBtn.classList.add('opacity-40', 'grayscale');
+          }
+          if (buzzIcon) buzzIcon.textContent = '🔒';
+          if (buzzLabel) buzzLabel.textContent = 'LOCKED';
+          if (buzzStatus) {
+            buzzStatus.textContent = `${buzzedName} buzzed in first — be ready if they miss or don't get #1!`;
+            buzzStatus.className = 'text-sm font-extrabold text-slate-300 min-h-[24px] text-center';
+          }
         }
         return;
       }
 
       // PHASES 2–4: LIVE TURN STATUS CARD (Replaces Buzzer!)
-      standbyCard.classList.add('hidden');
-      activeBuzzerWrap.classList.add('hidden');
-      turnStatusCard.classList.remove('hidden');
+      if (standbyCard) standbyCard.classList.add('hidden');
+      if (activeBuzzerWrap) activeBuzzerWrap.classList.add('hidden');
+      if (turnStatusCard) turnStatusCard.classList.remove('hidden');
 
       const turnEmoji = document.getElementById('tc-turn-emoji');
       const turnTitle = document.getElementById('tc-turn-title');
@@ -2864,53 +2759,75 @@
 
       if (phase === 'playing') {
         if (state.playingTeam === myTeamNum) {
-          gateBadge.textContent = 'Your Turn';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 border border-emerald-400';
-          turnStatusCard.className = 'w-full bg-gradient-to-b from-emerald-800/95 to-emerald-950/95 border-4 border-amber-400 rounded-3xl p-6 text-center shadow-[0_0_35px_rgba(16,185,129,0.45)] flex flex-col items-center justify-center gap-2.5';
-          turnEmoji.textContent = '🎯';
-          turnTitle.textContent = 'YOUR TEAM IS PLAYING!';
-          turnTitle.className = 'font-display text-3xl sm:text-4xl uppercase tracking-wider text-yellow-300 leading-tight';
-          turnDesc.textContent = `Take turns giving answers out loud to sweep the board! (${state.strikes}/3 Strikes)`;
+          if (gateBadge) {
+            gateBadge.textContent = 'Your Turn';
+            gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-emerald-500/30 text-emerald-200 border border-emerald-400';
+          }
+          if (turnStatusCard) turnStatusCard.className = 'w-full bg-gradient-to-b from-emerald-800/95 to-emerald-950/95 border-4 border-amber-400 rounded-3xl p-6 text-center shadow-[0_0_35px_rgba(16,185,129,0.45)] flex flex-col items-center justify-center gap-2.5';
+          if (turnEmoji) turnEmoji.textContent = '🎯';
+          if (turnTitle) {
+            turnTitle.textContent = 'YOUR TEAM IS PLAYING!';
+            turnTitle.className = 'font-display text-3xl sm:text-4xl uppercase tracking-wider text-yellow-300 leading-tight';
+          }
+          if (turnDesc) turnDesc.textContent = `Take turns giving answers out loud to sweep the board! (${state.strikes}/3 Strikes)`;
         } else {
-          gateBadge.textContent = 'Defense';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
-          turnStatusCard.className = 'w-full bg-slate-950/90 border-2 border-slate-700 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5';
-          turnEmoji.textContent = '🤫';
-          turnTitle.textContent = `${otherName} IS PLAYING`;
-          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-slate-200 leading-tight';
-          turnDesc.textContent = `Huddle up for a potential steal! (${state.strikes}/3 Strikes)`;
+          if (gateBadge) {
+            gateBadge.textContent = 'Defense';
+            gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-600';
+          }
+          if (turnStatusCard) turnStatusCard.className = 'w-full bg-slate-950/90 border-2 border-slate-700 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5';
+          if (turnEmoji) turnEmoji.textContent = '🤫';
+          if (turnTitle) {
+            turnTitle.textContent = `${otherName} IS PLAYING`;
+            turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-slate-200 leading-tight';
+          }
+          if (turnDesc) turnDesc.textContent = `Huddle up for a potential steal! (${state.strikes}/3 Strikes)`;
         }
       } else if (phase === 'steal') {
         const stealTeamName = state.stealingTeam === 1 ? state.team1Name : state.team2Name;
         if (state.stealingTeam === myTeamNum) {
-          gateBadge.textContent = 'STEAL!';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-600 text-white border border-yellow-300 animate-pulse';
-          turnStatusCard.className = 'w-full bg-gradient-to-b from-red-700/95 to-red-950/95 border-4 border-yellow-300 rounded-3xl p-6 text-center shadow-[0_0_40px_rgba(239,68,68,0.7)] flex flex-col items-center justify-center gap-2.5 animate-pulse';
-          turnEmoji.textContent = '🚨';
-          turnTitle.textContent = 'CHANCE TO STEAL!';
-          turnTitle.className = 'font-display text-3xl sm:text-4xl uppercase tracking-wider text-yellow-300 leading-tight';
-          turnDesc.textContent = `Give ONE final answer out loud to steal all ${state.roundBank} points!`;
+          if (gateBadge) {
+            gateBadge.textContent = 'STEAL!';
+            gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-red-600 text-white border border-yellow-300 animate-pulse';
+          }
+          if (turnStatusCard) turnStatusCard.className = 'w-full bg-gradient-to-b from-red-700/95 to-red-950/95 border-4 border-yellow-300 rounded-3xl p-6 text-center shadow-[0_0_40px_rgba(239,68,68,0.7)] flex flex-col items-center justify-center gap-2.5 animate-pulse';
+          if (turnEmoji) turnEmoji.textContent = '🚨';
+          if (turnTitle) {
+            turnTitle.textContent = 'CHANCE TO STEAL!';
+            turnTitle.className = 'font-display text-3xl sm:text-4xl uppercase tracking-wider text-yellow-300 leading-tight';
+          }
+          if (turnDesc) turnDesc.textContent = `Give ONE final answer out loud to steal all ${state.roundBank} points!`;
         } else {
-          gateBadge.textContent = '3 Strikes';
-          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50';
-          turnStatusCard.className = 'w-full bg-slate-950/90 border-2 border-amber-500/60 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5';
-          turnEmoji.textContent = '😬';
-          turnTitle.textContent = `3 STRIKES! ${stealTeamName} CAN STEAL!`;
-          turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-amber-300 leading-tight';
-          turnDesc.textContent = `If ${stealTeamName} misses, your team keeps all ${state.roundBank} points!`;
+          if (gateBadge) {
+            gateBadge.textContent = '3 Strikes';
+            gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50';
+          }
+          if (turnStatusCard) turnStatusCard.className = 'w-full bg-slate-950/90 border-2 border-amber-500/60 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5';
+          if (turnEmoji) turnEmoji.textContent = '😬';
+          if (turnTitle) {
+            turnTitle.textContent = `3 STRIKES! ${stealTeamName} CAN STEAL!`;
+            turnTitle.className = 'font-display text-2xl sm:text-3xl uppercase tracking-wider text-amber-300 leading-tight';
+          }
+          if (turnDesc) turnDesc.textContent = `If ${stealTeamName} misses, your team keeps all ${state.roundBank} points!`;
         }
       } else if (phase === 'resolved') {
         const wonByMe = state.roundWinnerTeam === myTeamNum;
         const winTeamName = state.roundWinnerTeam === 1 ? state.team1Name : (state.roundWinnerTeam === 2 ? state.team2Name : 'Round');
-        gateBadge.textContent = 'Complete';
-        gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/25 text-yellow-300 border border-amber-400/50';
-        turnStatusCard.className = wonByMe
-          ? 'w-full bg-gradient-to-b from-amber-600/90 to-amber-950/95 border-4 border-yellow-300 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5'
-          : 'w-full bg-slate-950/90 border-2 border-slate-700 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5';
-        turnEmoji.textContent = wonByMe ? '🏆🎉' : '🎄👏';
-        turnTitle.textContent = wonByMe ? 'YOU WON THE ROUND!' : `${winTeamName} WON THE ROUND`;
-        turnTitle.className = 'font-display text-3xl uppercase tracking-wider text-yellow-300 leading-tight';
-        turnDesc.textContent = 'Get ready — the next question is coming right up!';
+        if (gateBadge) {
+          gateBadge.textContent = 'Complete';
+          gateBadge.className = 'text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-amber-500/25 text-yellow-300 border border-amber-400/50';
+        }
+        if (turnStatusCard) {
+          turnStatusCard.className = wonByMe
+            ? 'w-full bg-gradient-to-b from-amber-600/90 to-amber-950/95 border-4 border-yellow-300 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5'
+            : 'w-full bg-slate-950/90 border-2 border-slate-700 rounded-3xl p-6 text-center shadow-2xl flex flex-col items-center justify-center gap-2.5';
+        }
+        if (turnEmoji) turnEmoji.textContent = wonByMe ? '🏆🎉' : '🎄👏';
+        if (turnTitle) {
+          turnTitle.textContent = wonByMe ? 'YOU WON THE ROUND!' : `${winTeamName} WON THE ROUND`;
+          turnTitle.className = 'font-display text-3xl uppercase tracking-wider text-yellow-300 leading-tight';
+        }
+        if (turnDesc) turnDesc.textContent = 'Get ready — the next question is coming right up!';
       }
     }
 
@@ -3026,7 +2943,6 @@
 
       if (!banner || !statusText || !iconL || !iconR) return;
 
-      // Reset team scoreboard active highlights
       if (card1) card1.className = 'md:col-span-4 flex items-center justify-between bg-gradient-to-r from-red-950/95 to-red-900/60 border-2 border-red-500/50 rounded-2xl px-4 py-2.5 gap-3 shadow-inner transition-all duration-300';
       if (card2) card2.className = 'md:col-span-4 flex items-center justify-between bg-gradient-to-l from-emerald-950/95 to-emerald-900/60 border-2 border-emerald-500/50 rounded-2xl px-4 py-2.5 gap-3 shadow-inner transition-all duration-300';
       if (pill1) pill1.classList.add('hidden');
@@ -3145,7 +3061,6 @@
     function triggerFaceoffMiss() {
       playBuzzer();
       showGiantStrikeOverlay(1);
-      // Do not increment state.strikes during Face-Off
     }
 
     function autoAwardRoundToTeam(winnerTeam, reasonMsg) {
@@ -3225,7 +3140,6 @@
       const rbBadge = document.getElementById('round-badge');
       if (rbBadge) rbBadge.textContent = stage.label.split(':')[0];
 
-      // Clean TV Multiplier Badges (shown ONLY when 2x or 3x is active)
       const headerMult = document.getElementById('tv-header-mult-badge');
       const boardMult = document.getElementById('tv-board-mult-pill');
       if (state.multiplier > 1) {
@@ -3304,7 +3218,7 @@
 
       playDing();
 
-      // AUTOMATION 1: If a matching card is revealed during STEAL phase -> Steal succeeds & auto-awards pot!
+      // AUTOMATION 1: Matching card revealed during STEAL phase -> Steal succeeds & auto-awards pot
       if (state.turnPhase === 'steal' && state.stealingTeam) {
         const sTeam = state.stealingTeam;
         const sName = sTeam === 1 ? state.team1Name : state.team2Name;
@@ -3315,7 +3229,7 @@
         return;
       }
 
-      // AUTOMATION 2: If playing team reveals the final remaining answer on the board -> Sweep & auto-award pot!
+      // AUTOMATION 2: Playing team sweeps final remaining answer -> Auto-awards pot
       if (state.turnPhase === 'playing' && state.playingTeam && state.revealedIndices.length === stage.answers.length) {
         const pTeam = state.playingTeam;
         const pName = pTeam === 1 ? state.team1Name : state.team2Name;
@@ -3357,12 +3271,10 @@
     }
 
     function triggerStrike() {
-      // During Face-Off, flash 1 X without incrementing state.strikes
       if (state.turnPhase === 'faceoff') {
         triggerFaceoffMiss();
         return;
       }
-      // During Steal, a strike resolves as a missed steal!
       if (state.turnPhase === 'steal') {
         resolveStealMiss();
         return;
@@ -3373,7 +3285,7 @@
       playBuzzer();
       showGiantStrikeOverlay(state.strikes);
 
-      // AUTOMATION 3: 3rd strike automatically transitions to STEAL chance for the opposing team!
+      // AUTOMATION 3: 3rd strike automatically transitions to STEAL chance for the opposing team
       if (state.turnPhase === 'playing' && state.strikes >= 3 && state.playingTeam) {
         state.stealingTeam = state.playingTeam === 1 ? 2 : 1;
         state.turnPhase = 'steal';
@@ -3443,7 +3355,8 @@
     }
 
     function renderFastMoneyBoard(stage) {
-      document.getElementById('fm-round-label').textContent = `${stage.roundTitle} • Fast Money`;
+      const fmRoundLbl = document.getElementById('fm-round-label');
+      if (fmRoundLbl) fmRoundLbl.textContent = `${stage.roundTitle} • Fast Money`;
       const headerMult = document.getElementById('tv-header-mult-badge');
       if (headerMult) headerMult.classList.add('hidden');
 
@@ -3452,12 +3365,12 @@
 
       const p1Container = document.getElementById('fm-p1-rows');
       const p2Container = document.getElementById('fm-p2-rows');
-      p1Container.innerHTML = '';
-      p2Container.innerHTML = '';
+      if (p1Container) p1Container.innerHTML = '';
+      if (p2Container) p2Container.innerHTML = '';
 
       stage.questions.forEach((q, qIdx) => {
-        p1Container.appendChild(createFastMoneyRow(stage, 'p1', qIdx, q, fmData.p1[qIdx]));
-        p2Container.appendChild(createFastMoneyRow(stage, 'p2', qIdx, q, fmData.p2[qIdx]));
+        if (p1Container) p1Container.appendChild(createFastMoneyRow(stage, 'p1', qIdx, q, fmData.p1[qIdx]));
+        if (p2Container) p2Container.appendChild(createFastMoneyRow(stage, 'p2', qIdx, q, fmData.p2[qIdx]));
       });
 
       const p1StatusPill = document.getElementById('fm-p1-status-pill');
@@ -3518,16 +3431,21 @@
       const p2Sum = fmData.p2.reduce((acc, item) => acc + (parseInt(item.pts, 10) || 0), 0);
       const total = p1Sum + p2Sum;
 
-      document.getElementById('fm-p1-subtotal').textContent = state.hideP1Answers ? '??' : p1Sum;
-      document.getElementById('fm-p2-subtotal').textContent = p2Sum;
-      document.getElementById('fm-total-score').textContent = state.hideP1Answers ? p2Sum : total;
+      const p1SubEl = document.getElementById('fm-p1-subtotal');
+      const p2SubEl = document.getElementById('fm-p2-subtotal');
+      const totEl = document.getElementById('fm-total-score');
+      if (p1SubEl) p1SubEl.textContent = state.hideP1Answers ? '??' : p1Sum;
+      if (p2SubEl) p2SubEl.textContent = p2Sum;
+      if (totEl) totEl.textContent = state.hideP1Answers ? p2Sum : total;
 
       const banner = document.getElementById('fm-winner-banner');
-      if (!state.hideP1Answers && total >= 200) {
-        banner.classList.remove('hidden');
-        if (!fmWinnerCelebrated) { fmWinnerCelebrated = true; playFanfare(); }
-      } else {
-        banner.classList.add('hidden');
+      if (banner) {
+        if (!state.hideP1Answers && total >= 200) {
+          banner.classList.remove('hidden');
+          if (!fmWinnerCelebrated) { fmWinnerCelebrated = true; playFanfare(); }
+        } else {
+          banner.classList.add('hidden');
+        }
       }
     }
 
@@ -3561,6 +3479,7 @@
     function triggerDuplicateBuzzer() {
       playDuplicateBuzzer();
       const el = document.getElementById('duplicate-overlay');
+      if (!el) return;
       el.classList.remove('hidden');
       if (dupTimeout) clearTimeout(dupTimeout);
       dupTimeout = setTimeout(() => el.classList.add('hidden'), 1100);
@@ -3570,7 +3489,8 @@
       stopFmTimer();
       fmTimerInitial = secs;
       state.fmTimerSeconds = secs;
-      document.getElementById('fm-timer-display').textContent = secs;
+      const timerEl = document.getElementById('fm-timer-display');
+      if (timerEl) timerEl.textContent = secs;
       broadcastState();
     }
 
@@ -3581,7 +3501,8 @@
         if (state.fmTimerSeconds <= 0) state.fmTimerSeconds = fmTimerInitial;
         fmTimerInterval = setInterval(() => {
           state.fmTimerSeconds -= 1;
-          document.getElementById('fm-timer-display').textContent = Math.max(0, state.fmTimerSeconds);
+          const timerEl = document.getElementById('fm-timer-display');
+          if (timerEl) timerEl.textContent = Math.max(0, state.fmTimerSeconds);
           broadcastState();
           if (state.fmTimerSeconds <= 5 && state.fmTimerSeconds > 0) playTick(true);
           else if (state.fmTimerSeconds > 5) playTick(false);
@@ -3599,17 +3520,19 @@
     /* =========================================================================
        11. MODALS, UTILITIES & SNOWFALL
        ========================================================================= */
-    function openQrModal() { document.getElementById('qr-modal').classList.remove('hidden'); }
-    function closeQrModal() { document.getElementById('qr-modal').classList.add('hidden'); }
-    function openBackupControlsModal() { document.getElementById('backup-controls-modal').classList.remove('hidden'); }
-    function closeBackupControlsModal() { document.getElementById('backup-controls-modal').classList.add('hidden'); }
+    function openQrModal() { const el = document.getElementById('qr-modal'); if (el) el.classList.remove('hidden'); }
+    function closeQrModal() { const el = document.getElementById('qr-modal'); if (el) el.classList.add('hidden'); }
+    function openBackupControlsModal() { const el = document.getElementById('backup-controls-modal'); if (el) el.classList.remove('hidden'); }
+    function closeBackupControlsModal() { const el = document.getElementById('backup-controls-modal'); if (el) el.classList.add('hidden'); }
 
     function toggleHostKey() {
       const modal = document.getElementById('host-key-modal');
+      if (!modal) return;
       modal.classList.toggle('hidden');
       if (!modal.classList.contains('hidden')) {
         const stage = GAME_STAGES[state.currentStageIndex];
         const body = document.getElementById('host-key-body');
+        if (!body) return;
         if (stage.type === 'main') {
           body.innerHTML = `<div class="font-bold text-white mb-2">${escapeHtml(stage.question)}</div>` +
             stage.answers.map((a, i) => `<div class="flex justify-between bg-slate-950 px-3 py-2 rounded-lg"><span>${i + 1}. ${escapeHtml(a.text)}</span><span class="text-yellow-300 font-display">${a.points}</span></div>`).join('');
@@ -3667,12 +3590,18 @@
       qrContainer.innerHTML = '';
       const joinUrl = `${window.location.origin}${window.location.pathname}?room=${roomCode}`;
       try {
-        new QRCode(qrContainer, { text: joinUrl, width: 185, height: 185, colorDark: '#051f16', colorLight: '#ffffff' });
-      } catch (e) {}
+        if (typeof QRCode !== 'undefined') {
+          new QRCode(qrContainer, { text: joinUrl, width: 185, height: 185, colorDark: '#051f16', colorLight: '#ffffff' });
+        } else {
+          qrContainer.innerHTML = `<div class="p-4 text-xs text-slate-900 font-bold">Enter Room Code:<br/><span class="text-2xl font-display">${roomCode}</span></div>`;
+        }
+      } catch (e) {
+        qrContainer.innerHTML = `<div class="p-4 text-xs text-slate-900 font-bold">Enter Room Code:<br/><span class="text-2xl font-display">${roomCode}</span></div>`;
+      }
     }
 
-    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
-    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function openResetModal() { const el = document.getElementById('reset-modal'); if (el) el.classList.remove('hidden'); }
+    function closeResetModal() { const el = document.getElementById('reset-modal'); if (el) el.classList.add('hidden'); }
 
     function confirmResetGame() {
       state.team1Score = 0; state.team2Score = 0; state.roundBank = 0;
